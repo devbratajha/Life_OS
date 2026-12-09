@@ -7,7 +7,11 @@ import { getTasksInRange } from "@/lib/services/tasks";
 
 const fmt = (y: number, m: number) => `${y}-${String(m).padStart(2, "0")}`;
 
-export async function CalendarContent({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export async function CalendarContent({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { month: monthParam } = await searchParams;
   const ctx = await requireContext();
   const profile = await getProfile(ctx);

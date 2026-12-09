@@ -46,19 +46,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={t.id}
             role={t.tone === "error" ? "alert" : "status"}
             className={cn(
-              "pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-3 text-sm shadow-lg",
+              "border-line bg-surface pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm shadow-lg",
             )}
           >
             {t.tone === "error" ? (
-              <CircleAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
+              <CircleAlert className="text-danger mt-0.5 size-4 shrink-0" aria-hidden />
             ) : (
-              <CircleCheck className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />
+              <CircleCheck className="text-ok mt-0.5 size-4 shrink-0" aria-hidden />
             )}
-            <p className="flex-1 text-fg">{t.message}</p>
+            <p className="text-fg flex-1">{t.message}</p>
             {t.action && (
               <button
                 type="button"
-                className="font-medium text-accent hover:underline"
+                className="text-accent font-medium hover:underline"
                 onClick={() => {
                   t.action?.onClick();
                   dismiss(t.id);

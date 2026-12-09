@@ -1,11 +1,4 @@
-import type {
-  CaptureSource,
-  Category,
-  ExtractionStatus,
-  Priority,
-  TaskSource,
-  TaskStatus,
-} from "@/lib/constants";
+import type { CaptureSource, Category, ExtractionStatus, Priority, TaskSource, TaskStatus } from "@/lib/constants";
 
 export interface Profile {
   id: string;

@@ -32,7 +32,10 @@ export async function search(ctx: AuthedContext, input: SearchInput) {
 }
 
 async function searchCaptures({ supabase, userId }: AuthedContext, q: string) {
-  const term = q.replace(/[,()"'\\%_*]/g, " ").replace(/\s+/g, " ").trim();
+  const term = q
+    .replace(/[,()"'\\%_*]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   if (!term) return [];
   const { data, error } = await supabase
     .from("captures")

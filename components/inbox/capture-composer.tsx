@@ -35,18 +35,21 @@ const MODES: { id: Mode; label: string; icon: typeof FileText }[] = [
 export function CaptureComposer({
   inlineResults = false,
   autoFocus = false,
+  initialText = "",
   onDone,
   placeholder = "Paste or type anything: “Submit ML assignment by Friday”, “Electricity bill ₹1450 due Dec 15”…",
 }: {
   /** Show the extracted suggestions right here (dashboard / quick capture) instead of only in the inbox queue. */
   inlineResults?: boolean;
   autoFocus?: boolean;
+  /** Pre-filled text, e.g. content shared from another app. */
+  initialText?: string;
   onDone?: () => void;
   placeholder?: string;
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("text");
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const [image, setImage] = useState<File | null>(null);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const speech = useSpeechRecognition((phrase) => setText((t) => (t ? `${t} ${phrase}` : phrase)));
@@ -58,9 +61,12 @@ export function CaptureComposer({
     () => (image && image.type !== "image/heic" && image.type !== "image/heif" ? URL.createObjectURL(image) : null),
     [image],
   );
-  useEffect(() => () => {
-    if (preview) URL.revokeObjectURL(preview);
-  }, [preview]);
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
 
   const working = status.kind === "working";
 
@@ -148,11 +154,11 @@ export function CaptureComposer({
   return (
     <div>
       <div
-        className="rounded-xl border border-line bg-surface transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-ring"
+        className="border-line bg-surface focus-within:border-accent focus-within:ring-ring rounded-xl border transition-colors focus-within:ring-2"
         onDragOver={(e) => e.preventDefault()}
         onDrop={onDrop}
       >
-        <div className="flex items-center gap-1 border-b border-line px-2 pt-2" role="tablist" aria-label="Capture type">
+        <div className="border-line flex items-center gap-1 border-b px-2 pt-2" role="tablist" aria-label="Capture type">
           {MODES.map((m) => (
             <button
               key={m.id}
@@ -165,7 +171,7 @@ export function CaptureComposer({
               }}
               className={cn(
                 "-mb-px flex items-center gap-1.5 border-b-2 px-2.5 pb-2 text-[13px] font-medium transition-colors",
-                mode === m.id ? "border-accent text-fg" : "border-transparent text-muted hover:text-fg",
+                mode === m.id ? "border-accent text-fg" : "text-muted hover:text-fg border-transparent",
               )}
             >
               <m.icon className="size-3.5" aria-hidden />
@@ -178,18 +184,18 @@ export function CaptureComposer({
           {mode === "image" && (
             <div className="mb-3">
               {image ? (
-                <div className="flex items-center gap-3 rounded-lg bg-subtle p-2">
+                <div className="bg-subtle flex items-center gap-3 rounded-lg p-2">
                   {preview ? (
                     // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
                     <img src={preview} alt="Selected image preview" className="size-16 rounded-md object-cover" />
                   ) : (
-                    <div className="flex size-16 items-center justify-center rounded-md bg-surface">
-                      <ImageIcon className="size-6 text-faint" aria-hidden />
+                    <div className="bg-surface flex size-16 items-center justify-center rounded-md">
+                      <ImageIcon className="text-faint size-6" aria-hidden />
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-fg">{image.name || "Pasted image"}</p>
-                    <p className="text-xs text-faint">{(image.size / 1024 / 1024).toFixed(1)} MB</p>
+                    <p className="text-fg truncate text-sm">{image.name || "Pasted image"}</p>
+                    <p className="text-faint text-xs">{(image.size / 1024 / 1024).toFixed(1)} MB</p>
                   </div>
                   <Button variant="ghost" size="icon-sm" onClick={() => setImage(null)} aria-label="Remove image">
                     <X className="size-4" />
@@ -199,11 +205,11 @@ export function CaptureComposer({
                 <button
                   type="button"
                   onClick={() => fileInput.current?.click()}
-                  className="flex w-full flex-col items-center gap-1.5 rounded-lg border border-dashed border-line-strong px-4 py-7 text-center hover:bg-subtle"
+                  className="border-line-strong hover:bg-subtle flex w-full flex-col items-center gap-1.5 rounded-lg border border-dashed px-4 py-7 text-center"
                 >
-                  <Upload className="size-5 text-muted" aria-hidden />
-                  <span className="text-sm font-medium text-fg">Upload a screenshot, bill or notice</span>
-                  <span className="text-xs text-faint">Drop, paste or browse · JPG, PNG, WebP, HEIC · up to 8 MB</span>
+                  <Upload className="text-muted size-5" aria-hidden />
+                  <span className="text-fg text-sm font-medium">Upload a screenshot, bill or notice</span>
+                  <span className="text-faint text-xs">Drop, paste or browse · JPG, PNG, WebP, HEIC · up to 8 MB</span>
                 </button>
               )}
               <input
@@ -236,7 +242,7 @@ export function CaptureComposer({
                   >
                     {speech.listening ? <Square className="size-5" fill="currentColor" /> : <Mic className="size-6" />}
                   </button>
-                  <p className="text-[13px] text-muted" aria-live="polite">
+                  <p className="text-muted text-[13px]" aria-live="polite">
                     {speech.listening
                       ? speech.interim || "Listening… speak naturally"
                       : text
@@ -245,16 +251,20 @@ export function CaptureComposer({
                   </p>
                 </>
               ) : (
-                <p className="rounded-lg bg-subtle px-3 py-2 text-[13px] text-muted">
+                <p className="bg-subtle text-muted rounded-lg px-3 py-2 text-[13px]">
                   Voice input isn&apos;t supported in this browser (try Chrome, Edge or Safari). You can type below instead.
                 </p>
               )}
-              {speech.error && <p className="text-[13px] text-danger">{speech.error}</p>}
+              {speech.error && <p className="text-danger text-[13px]">{speech.error}</p>}
             </div>
           )}
 
           <label htmlFor={textId} className="sr-only">
-            {mode === "image" ? "Optional note about the image" : mode === "voice" ? "Transcript" : "What do you need to remember?"}
+            {mode === "image"
+              ? "Optional note about the image"
+              : mode === "voice"
+                ? "Transcript"
+                : "What do you need to remember?"}
           </label>
           <Textarea
             id={textId}
@@ -272,14 +282,20 @@ export function CaptureComposer({
             maxLength={LIMITS.captureTextMax}
             disabled={working}
             placeholder={
-              mode === "image" ? "Add a note (optional), e.g. “this is due for my DBMS class”" : mode === "voice" ? "Your words will appear here" : placeholder
+              mode === "image"
+                ? "Add a note (optional), e.g. “this is due for my DBMS class”"
+                : mode === "voice"
+                  ? "Your words will appear here"
+                  : placeholder
             }
             className="resize-none border-0 bg-transparent px-1 hover:border-0 focus:ring-0"
           />
 
           <div className="mt-2 flex items-center justify-between gap-3">
-            <p className="hidden text-xs text-faint sm:block">
-              {mode === "text" ? "Paste an image here too · ⌘/Ctrl + Enter to capture" : "AI suggestions always wait for your approval"}
+            <p className="text-faint hidden text-xs sm:block">
+              {mode === "text"
+                ? "Paste an image here too · ⌘/Ctrl + Enter to capture"
+                : "AI suggestions always wait for your approval"}
             </p>
             <Button onClick={submit} disabled={!canSubmit} loading={working} className="ml-auto">
               {!working && <Send className="size-3.5" aria-hidden />}
@@ -291,12 +307,12 @@ export function CaptureComposer({
 
       <div aria-live="polite">
         {status.kind === "working" && (
-          <p className="mt-3 flex items-center gap-2 text-[13px] text-muted">
+          <p className="text-muted mt-3 flex items-center gap-2 text-[13px]">
             <Spinner className="size-3.5" /> {status.label}
           </p>
         )}
         {status.kind === "error" && (
-          <div className="mt-3 flex items-start justify-between gap-3 rounded-lg bg-danger-soft px-3 py-2.5 text-[13px] text-danger">
+          <div className="bg-danger-soft text-danger mt-3 flex items-start justify-between gap-3 rounded-lg px-3 py-2.5 text-[13px]">
             <p>{status.message}</p>
             {status.captureId && (
               <Button size="sm" variant="secondary" onClick={() => retry(status.captureId!)}>
@@ -316,8 +332,8 @@ function CaptureOutcome({ result, inline }: { result: CaptureResponse; inline: b
   const pending = result.tasks.filter((t) => t.status === "pending");
   if (result.tasks.length === 0) {
     return (
-      <p className="mt-3 rounded-lg bg-subtle px-3 py-2.5 text-[13px] text-muted">
-        <span className="font-medium text-fg">No actionable tasks found.</span>{" "}
+      <p className="bg-subtle text-muted mt-3 rounded-lg px-3 py-2.5 text-[13px]">
+        <span className="text-fg font-medium">No actionable tasks found.</span>{" "}
         {result.message && result.message !== "No actionable tasks found." ? result.message : "Nothing was added."} Your note is
         saved in the inbox.
       </p>
@@ -325,7 +341,7 @@ function CaptureOutcome({ result, inline }: { result: CaptureResponse; inline: b
   }
   return (
     <div className="mt-3">
-      <p className="mb-2 text-[13px] text-muted">
+      <p className="text-muted mb-2 text-[13px]">
         {result.duplicate ? "You captured this recently. " : ""}
         {pending.length > 0
           ? `Found ${pending.length} task${pending.length === 1 ? "" : "s"}. Review ${inline ? "below" : "in the queue"}.`

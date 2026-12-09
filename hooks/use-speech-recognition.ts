@@ -45,7 +45,11 @@ const ERRORS: Record<string, string> = {
  * API isn't available, e.g. Firefox. Voice is optional: text input always works.
  */
 export function useSpeechRecognition(onFinal: (phrase: string) => void, lang?: string) {
-  const supported = useSyncExternalStore(subscribe, () => getCtor() !== null, () => false);
+  const supported = useSyncExternalStore(
+    subscribe,
+    () => getCtor() !== null,
+    () => false,
+  );
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
   const onFinalRef = useRef(onFinal);

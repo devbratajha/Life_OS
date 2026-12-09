@@ -27,7 +27,7 @@ export function TaskRow({ task, onOpen, compact = false }: { task: Task; onOpen:
   }
 
   return (
-    <li className="group flex items-start gap-3 px-3 py-2.5 transition-colors hover:bg-subtle/60 sm:px-4">
+    <li className="group hover:bg-subtle/60 flex items-start gap-3 px-3 py-2.5 transition-colors sm:px-4">
       <button
         type="button"
         role="checkbox"
@@ -45,14 +45,14 @@ export function TaskRow({ task, onOpen, compact = false }: { task: Task; onOpen:
       </button>
 
       <button type="button" onClick={() => onOpen(task)} className="min-w-0 flex-1 text-left">
-        <p className={cn("text-sm leading-5 text-fg", completed && "text-faint line-through")}>{task.title}</p>
-        {!compact && task.description && <p className="mt-0.5 line-clamp-1 text-[13px] text-muted">{task.description}</p>}
+        <p className={cn("text-fg text-sm leading-5", completed && "text-faint line-through")}>{task.title}</p>
+        {!compact && task.description && <p className="text-muted mt-0.5 line-clamp-1 text-[13px]">{task.description}</p>}
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
           <DeadlineLabel task={task} now={now} timezone={timezone} today={today} completed={completed} />
           <CategoryLabel category={task.category} />
           <PriorityLabel priority={task.priority} />
-          {task.amount != null && <span className="text-xs text-muted">{formatAmount(task.amount, task.currency)}</span>}
-          {SourceIcon && <SourceIcon className="size-3 text-faint" aria-label={`Captured from ${task.source_type}`} />}
+          {task.amount != null && <span className="text-muted text-xs">{formatAmount(task.amount, task.currency)}</span>}
+          {SourceIcon && <SourceIcon className="text-faint size-3" aria-label={`Captured from ${task.source_type}`} />}
         </div>
       </button>
     </li>
@@ -75,7 +75,7 @@ export function TaskList({
   if (tasks.length === 0) return <>{empty ?? null}</>;
   return (
     <>
-      <ul className={cn("divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface", className)}>
+      <ul className={cn("divide-line border-line bg-surface divide-y overflow-hidden rounded-xl border", className)}>
         {tasks.map((t) => (
           <TaskRow key={t.id} task={t} onOpen={setEditing} compact={compact} />
         ))}
@@ -113,8 +113,8 @@ export function TaskEditorModal({ task, onClose }: { task: Task | null; onClose:
       )}
       {task && confirmDelete && (
         <div>
-          <p className="text-sm text-muted">
-            Delete <span className="font-medium text-fg">“{task.title}”</span>? This can&apos;t be undone.
+          <p className="text-muted text-sm">
+            Delete <span className="text-fg font-medium">“{task.title}”</span>? This can&apos;t be undone.
           </p>
           <div className="mt-5 flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
@@ -146,7 +146,12 @@ export function NewTaskButton({ label = "New task", className }: { label?: strin
         <Plus className="size-4" aria-hidden />
         {label}
       </Button>
-      <Modal open={open} onClose={() => setOpen(false)} title="New task" description="Added straight to your list, no AI involved.">
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="New task"
+        description="Added straight to your list, no AI involved."
+      >
         <TaskForm
           timezone={timezone}
           submitLabel="Add task"

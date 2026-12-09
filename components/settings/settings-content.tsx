@@ -13,8 +13,8 @@ export async function SettingsContent() {
       <Card className="p-5">
         <h2 className="text-[15px] font-semibold">Account</h2>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted">
-            Signed in as <span className="font-medium text-fg">{ctx.email}</span>
+          <p className="text-muted text-sm">
+            Signed in as <span className="text-fg font-medium">{ctx.email}</span>
           </p>
           <form action="/auth/signout" method="post">
             <Button type="submit" variant="secondary">

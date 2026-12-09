@@ -97,7 +97,7 @@ export function TaskForm({
   return (
     <form onSubmit={handleSubmit((v) => onSubmit(toPayload(v)))} className="space-y-4" noValidate>
       {task?.deadline_ambiguous && task.deadline_note && (
-        <p className="flex gap-2 rounded-lg bg-warn-soft px-3 py-2 text-[13px] text-warn">
+        <p className="bg-warn-soft text-warn flex gap-2 rounded-lg px-3 py-2 text-[13px]">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>{task.deadline_note}</span>
         </p>
@@ -139,7 +139,13 @@ export function TaskForm({
 
       <div className="grid grid-cols-[1fr_6rem] gap-3">
         <Field label="Amount (optional)" htmlFor={id("amount")} error={errors.amount?.message}>
-          <Input id={id("amount")} inputMode="decimal" placeholder="e.g. 1450" aria-invalid={!!errors.amount} {...register("amount")} />
+          <Input
+            id={id("amount")}
+            inputMode="decimal"
+            placeholder="e.g. 1450"
+            aria-invalid={!!errors.amount}
+            {...register("amount")}
+          />
         </Field>
         <Field label="Currency" htmlFor={id("currency")} error={errors.currency?.message}>
           <Input id={id("currency")} maxLength={3} className="uppercase" {...register("currency")} />

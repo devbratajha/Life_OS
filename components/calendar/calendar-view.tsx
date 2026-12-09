@@ -39,33 +39,44 @@ export function CalendarView({
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-fg">
+        <h2 className="text-fg text-lg font-semibold">
           {monthName(month)} {year}
         </h2>
         <div className="flex items-center gap-1">
-          <Link href={`/calendar?month=${prev}`} className="rounded-lg p-2 text-muted hover:bg-subtle hover:text-fg" aria-label="Previous month">
+          <Link
+            href={`/calendar?month=${prev}`}
+            className="text-muted hover:bg-subtle hover:text-fg rounded-lg p-2"
+            aria-label="Previous month"
+          >
             <ChevronLeft className="size-4" />
           </Link>
-          <Link href="/calendar" className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-muted hover:bg-subtle hover:text-fg">
+          <Link
+            href="/calendar"
+            className="text-muted hover:bg-subtle hover:text-fg rounded-lg px-2.5 py-1.5 text-[13px] font-medium"
+          >
             Today
           </Link>
-          <Link href={`/calendar?month=${next}`} className="rounded-lg p-2 text-muted hover:bg-subtle hover:text-fg" aria-label="Next month">
+          <Link
+            href={`/calendar?month=${next}`}
+            className="text-muted hover:bg-subtle hover:text-fg rounded-lg p-2"
+            aria-label="Next month"
+          >
             <ChevronRight className="size-4" />
           </Link>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-line bg-surface">
-        <div className="grid grid-cols-7 border-b border-line bg-canvas">
+      <div className="border-line bg-surface overflow-hidden rounded-xl border">
+        <div className="border-line bg-canvas grid grid-cols-7 border-b">
           {WEEKDAYS.map((d) => (
-            <div key={d} className="py-2 text-center text-xs font-medium text-faint">
+            <div key={d} className="text-faint py-2 text-center text-xs font-medium">
               {d}
             </div>
           ))}
         </div>
         <div role="grid" aria-label={`${monthName(month)} ${year}`}>
           {weeks.map((week) => (
-            <div key={week[0]} role="row" className="grid grid-cols-7 border-b border-line last:border-b-0">
+            <div key={week[0]} role="row" className="border-line grid grid-cols-7 border-b last:border-b-0">
               {week.map((date) => {
                 const inMonth = date.startsWith(monthPrefix);
                 const dayTasks = byDate.get(date) ?? [];
@@ -80,7 +91,7 @@ export function CalendarView({
                     aria-selected={selected === date}
                     aria-label={`${formatLongDate(date)}, ${dayTasks.length} task${dayTasks.length === 1 ? "" : "s"}`}
                     className={cn(
-                      "flex min-h-14 flex-col items-stretch border-r border-line p-1.5 text-left transition-colors last:border-r-0 sm:min-h-24",
+                      "border-line flex min-h-14 flex-col items-stretch border-r p-1.5 text-left transition-colors last:border-r-0 sm:min-h-24",
                       !inMonth && "bg-canvas/60",
                       selected === date ? "bg-accent-soft/60" : "hover:bg-subtle/60",
                     )}
@@ -88,7 +99,7 @@ export function CalendarView({
                     <span
                       className={cn(
                         "flex size-6 items-center justify-center self-start rounded-full text-xs",
-                        date === today ? "bg-accent font-semibold text-accent-fg" : inMonth ? "text-fg" : "text-faint",
+                        date === today ? "bg-accent text-accent-fg font-semibold" : inMonth ? "text-fg" : "text-faint",
                       )}
                     >
                       {Number(date.slice(8))}
@@ -107,11 +118,15 @@ export function CalendarView({
                           <span className="truncate">{t.title}</span>
                         </span>
                       ))}
-                      {dayTasks.length > 3 && <span className="px-1 text-[11px] text-faint">+{dayTasks.length - 3} more</span>}
+                      {dayTasks.length > 3 && <span className="text-faint px-1 text-[11px]">+{dayTasks.length - 3} more</span>}
                     </span>
                     <span className="mt-1 flex flex-wrap gap-0.5 sm:hidden">
                       {dayTasks.slice(0, 4).map((t) => (
-                        <span key={t.id} className="size-1.5 rounded-full" style={{ background: t.status === "completed" ? "var(--line-strong)" : CATEGORY_COLOR[t.category] }} />
+                        <span
+                          key={t.id}
+                          className="size-1.5 rounded-full"
+                          style={{ background: t.status === "completed" ? "var(--line-strong)" : CATEGORY_COLOR[t.category] }}
+                        />
                       ))}
                     </span>
                   </button>
@@ -123,7 +138,7 @@ export function CalendarView({
       </div>
 
       <section className="mt-6" aria-live="polite">
-        <h3 className="mb-2 text-sm font-semibold text-fg">{formatLongDate(selected)}</h3>
+        <h3 className="text-fg mb-2 text-sm font-semibold">{formatLongDate(selected)}</h3>
         <TaskList
           tasks={selectedTasks}
           empty={<EmptyState icon={CalendarDays} title="Nothing due" description="No tasks have a deadline on this day." />}

@@ -25,7 +25,12 @@ describe("parseExtraction", () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.actionable).toBe(true);
-    expect(r.tasks[0]).toMatchObject({ title: "Submit CS assignment", due_date: "2026-12-12", due_at: null, category: "Academics" });
+    expect(r.tasks[0]).toMatchObject({
+      title: "Submit CS assignment",
+      due_date: "2026-12-12",
+      due_at: null,
+      category: "Academics",
+    });
   });
 
   it("accepts JSON strings, including fenced code blocks", () => {
@@ -44,13 +49,20 @@ describe("parseExtraction", () => {
   });
 
   it("converts a timed deadline to UTC using the user's timezone", () => {
-    const r = parseExtraction({ actionable: true, summary: "", tasks: [task({ due_date: "2026-12-15", due_time: "17:00" })] }, ctx);
+    const r = parseExtraction(
+      { actionable: true, summary: "", tasks: [task({ due_date: "2026-12-15", due_time: "17:00" })] },
+      ctx,
+    );
     expect(r.ok && r.tasks[0].due_at).toBe("2026-12-15T11:30:00.000Z");
   });
 
   it("keeps bill amounts and currency", () => {
     const r = parseExtraction(
-      { actionable: true, summary: "", tasks: [task({ title: "Pay electricity bill", category: "Finance", amount: 1450, currency: "inr" })] },
+      {
+        actionable: true,
+        summary: "",
+        tasks: [task({ title: "Pay electricity bill", category: "Finance", amount: 1450, currency: "inr" })],
+      },
       ctx,
     );
     expect(r.ok && r.tasks[0]).toMatchObject({ amount: 1450, currency: "INR", category: "Finance" });
@@ -61,7 +73,10 @@ describe("parseExtraction", () => {
       {
         actionable: true,
         summary: "",
-        tasks: [task({ due_date: "2026-12-01" }), task({ title: "Call Rahul", due_date: null, deadline_text: "sometime soonish" })],
+        tasks: [
+          task({ due_date: "2026-12-01" }),
+          task({ title: "Call Rahul", due_date: null, deadline_text: "sometime soonish" }),
+        ],
       },
       ctx,
     );
@@ -74,7 +89,10 @@ describe("parseExtraction", () => {
   });
 
   it("drops a time that has no date and never invents a deadline", () => {
-    const r = parseExtraction({ actionable: true, summary: "", tasks: [task({ due_date: null, due_time: "10:00", deadline_text: null })] }, ctx);
+    const r = parseExtraction(
+      { actionable: true, summary: "", tasks: [task({ due_date: null, due_time: "10:00", deadline_text: null })] },
+      ctx,
+    );
     expect(r.ok && r.tasks[0]).toMatchObject({ due_date: null, due_at: null, deadline_ambiguous: false });
   });
 

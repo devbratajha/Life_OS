@@ -69,7 +69,10 @@ describe.skipIf(!reachable)("database security model", () => {
     const { data: updated } = await b.client.from("tasks").update({ title: "hacked" }).eq("id", task!.id).select();
     expect(updated).toEqual([]);
     const { error: spoof } = await b.client.from("captures").insert({
-      user_id: a.id, source_type: "text", raw_text: "x", content_hash: "x",
+      user_id: a.id,
+      source_type: "text",
+      raw_text: "x",
+      content_hash: "x",
     });
     expect(spoof).not.toBeNull();
     // B can't attach a task to A's capture either.
@@ -98,7 +101,12 @@ describe.skipIf(!reachable)("database security model", () => {
     const skip = await a.client.from("tasks").update({ status: "completed" }).eq("id", t!.id);
     expect(skip.error?.message).toMatch(/Invalid status transition/);
 
-    const approved = await a.client.from("tasks").update({ status: "approved", approved_at: "2000-01-01" }).eq("id", t!.id).select().single();
+    const approved = await a.client
+      .from("tasks")
+      .update({ status: "approved", approved_at: "2000-01-01" })
+      .eq("id", t!.id)
+      .select()
+      .single();
     expect(approved.data?.status).toBe("approved");
     expect(approved.data?.approved_at?.startsWith("2000")).toBe(false); // server-controlled
 

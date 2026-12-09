@@ -52,35 +52,38 @@ export function CaptureHistory({ captures, now }: { captures: CaptureWithCount[]
   }
 
   if (captures.length === 0) {
-    return <p className="text-[13px] text-faint">Nothing captured yet.</p>;
+    return <p className="text-faint text-[13px]">Nothing captured yet.</p>;
   }
 
   return (
-    <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+    <ul className="divide-line border-line bg-surface divide-y rounded-xl border">
       {captures.map((c) => {
         const Icon = ICON[c.source_type];
         const canRetry = c.extraction_status === "failed" || c.extraction_status === "pending";
         return (
           <li key={c.id} className="flex items-start gap-3 px-4 py-3">
-            <Icon className="mt-0.5 size-4 shrink-0 text-faint" aria-label={c.source_type} />
+            <Icon className="text-faint mt-0.5 size-4 shrink-0" aria-label={c.source_type} />
             <div className="min-w-0 flex-1">
-              <p className="line-clamp-2 text-sm text-fg">
-                {c.raw_text || (c.source_type === "image" ? "Image capture" : "")}
-              </p>
-              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-faint">
+              <p className="text-fg line-clamp-2 text-sm">{c.raw_text || (c.source_type === "image" ? "Image capture" : "")}</p>
+              <div className="text-faint mt-1 flex flex-wrap items-center gap-2 text-xs">
                 <StatusBadge c={c} />
                 <span>{timeAgo(c.created_at, nowDate)}</span>
                 {c.storage_path && (
-                  <a href={`/api/captures/${c.id}/image`} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+                  <a
+                    href={`/api/captures/${c.id}/image`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-accent hover:underline"
+                  >
                     View image
                   </a>
                 )}
               </div>
               {c.extraction_status === "failed" && c.extraction_error && (
-                <p className="mt-1 text-xs text-danger">{c.extraction_error}</p>
+                <p className="text-danger mt-1 text-xs">{c.extraction_error}</p>
               )}
               {c.extraction_status === "completed" && !c.actionable && c.ai_summary && (
-                <p className="mt-1 text-xs text-muted">{c.ai_summary}</p>
+                <p className="text-muted mt-1 text-xs">{c.ai_summary}</p>
               )}
             </div>
             <div className="flex shrink-0 gap-1">
@@ -90,7 +93,11 @@ export function CaptureHistory({ captures, now }: { captures: CaptureWithCount[]
                   variant="secondary"
                   loading={busy === `retry:${c.id}`}
                   onClick={() =>
-                    act(`retry:${c.id}`, () => api("/api/extract", { method: "POST", json: { captureId: c.id } }), "Capture processed")
+                    act(
+                      `retry:${c.id}`,
+                      () => api("/api/extract", { method: "POST", json: { captureId: c.id } }),
+                      "Capture processed",
+                    )
                   }
                 >
                   {busy !== `retry:${c.id}` && <RotateCw className="size-3.5" aria-hidden />}

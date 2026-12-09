@@ -19,13 +19,13 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
 }
 
 export function Label({ className, ...props }: ComponentProps<"label">) {
-  return <label className={cn("mb-1.5 block text-[13px] font-medium text-fg", className)} {...props} />;
+  return <label className={cn("text-fg mb-1.5 block text-[13px] font-medium", className)} {...props} />;
 }
 
 export function FieldError({ children }: { children?: ReactNode }) {
   if (!children) return null;
   return (
-    <p role="alert" className="mt-1.5 text-[13px] text-danger">
+    <p role="alert" className="text-danger mt-1.5 text-[13px]">
       {children}
     </p>
   );
@@ -50,7 +50,7 @@ export function Field({
     <div className={className}>
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
-      {error ? <FieldError>{error}</FieldError> : hint ? <p className="mt-1.5 text-[13px] text-faint">{hint}</p> : null}
+      {error ? <FieldError>{error}</FieldError> : hint ? <p className="text-faint mt-1.5 text-[13px]">{hint}</p> : null}
     </div>
   );
 }

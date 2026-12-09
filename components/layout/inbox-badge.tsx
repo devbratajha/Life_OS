@@ -10,7 +10,7 @@ export async function InboxBadge() {
     .eq("status", "pending");
   if (!count) return null;
   return (
-    <span className="min-w-5 rounded-full bg-accent px-1.5 text-center text-[11px] leading-5 font-semibold text-accent-fg">
+    <span className="bg-accent text-accent-fg min-w-5 rounded-full px-1.5 text-center text-[11px] leading-5 font-semibold">
       {count > 99 ? "99+" : count}
       <span className="sr-only"> suggestions to review</span>
     </span>

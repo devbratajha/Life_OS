@@ -20,15 +20,14 @@ const VIEW_STATUSES: Record<TaskQuery["view"], Task["status"][]> = {
 
 /** Strip characters with meaning in PostgREST filter syntax / LIKE patterns. */
 function sanitizeSearch(q: string) {
-  return q.replace(/[,()"'\\%_*]/g, " ").replace(/\s+/g, " ").trim();
+  return q
+    .replace(/[,()"'\\%_*]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export async function listTasks({ supabase, userId }: AuthedContext, query: TaskQuery) {
-  let req = supabase
-    .from("tasks")
-    .select("*", { count: "exact" })
-    .eq("user_id", userId)
-    .in("status", VIEW_STATUSES[query.view]);
+  let req = supabase.from("tasks").select("*", { count: "exact" }).eq("user_id", userId).in("status", VIEW_STATUSES[query.view]);
 
   if (query.category) req = req.eq("category", query.category);
   if (query.priority) req = req.eq("priority", query.priority);
@@ -270,7 +269,8 @@ export async function getReviewQueue({ supabase, userId }: AuthedContext) {
 export type ReviewItem = Awaited<ReturnType<typeof getReviewQueue>>[number];
 
 export async function getDashboardTasks({ supabase, userId }: AuthedContext) {
-  const [open, completed, pending, recent] = await Promise.all([
+  const twoWeeksAgo = new Date(Date.now() - 15 * 86_400_000).toISOString();
+  const [open, completed, pending, recent, recentlyCompleted] = await Promise.all([
     supabase.from("tasks").select("*").eq("user_id", userId).eq("status", "approved").limit(1000).returns<Task[]>(),
     supabase.from("tasks").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "completed"),
     supabase.from("tasks").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "pending"),
@@ -282,13 +282,22 @@ export async function getDashboardTasks({ supabase, userId }: AuthedContext) {
       .order("updated_at", { ascending: false })
       .limit(6)
       .returns<Task[]>(),
+    supabase
+      .from("tasks")
+      .select("completed_at")
+      .eq("user_id", userId)
+      .eq("status", "completed")
+      .gte("completed_at", twoWeeksAgo)
+      .limit(2000)
+      .returns<Pick<Task, "completed_at">[]>(),
   ]);
-  for (const r of [open, completed, pending, recent]) if (r.error) throw dbError(r.error);
+  for (const r of [open, completed, pending, recent, recentlyCompleted]) if (r.error) throw dbError(r.error);
   return {
     open: open.data ?? [],
     completedCount: completed.count ?? 0,
     pendingCount: pending.count ?? 0,
     recent: recent.data ?? [],
+    recentlyCompleted: recentlyCompleted.data ?? [],
   };
 }
 

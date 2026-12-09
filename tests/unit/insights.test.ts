@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDashboard, compareByUrgency, dailySummary } from "@/lib/tasks/insights";
+import { buildDashboard, buildWeeklyStats, compareByUrgency, dailySummary } from "@/lib/tasks/insights";
 import type { Task } from "@/types/db";
 
 let n = 0;
@@ -73,5 +73,23 @@ describe("buildDashboard", () => {
   it("summarises an empty day without inventing numbers", () => {
     const d = buildDashboard([], { pendingReview: 0, completed: 0 }, now, tz);
     expect(dailySummary(d)).toBe("Your list is clear.");
+  });
+});
+
+describe("buildWeeklyStats", () => {
+  it("counts completions per local day and compares with the previous week", () => {
+    const done = (iso: string) => ({ completed_at: iso });
+    const stats = buildWeeklyStats(
+      [done("2026-12-09T08:00:00Z"), done("2026-12-09T10:00:00Z"), done("2026-12-04T10:00:00Z"), done("2026-12-01T10:00:00Z")],
+      [make({ due_date: "2026-12-05" }), make({ due_date: "2026-12-12", priority: "High", title: "Exam prep" })],
+      now,
+      tz,
+    );
+    expect(stats.days).toHaveLength(7);
+    expect(stats.days.at(-1)).toEqual({ date: "2026-12-09", completed: 2 });
+    expect(stats.completedThisWeek).toBe(3);
+    expect(stats.completedPrevWeek).toBe(1);
+    expect(stats.overdue).toBe(1);
+    expect(stats.importantUpcoming.map((t) => t.title)).toEqual(["Exam prep"]);
   });
 });

@@ -18,8 +18,7 @@ export interface NormalizedTask {
 }
 
 export type ParseOutcome =
-  | { ok: true; actionable: boolean; summary: string; tasks: NormalizedTask[] }
-  | { ok: false; reason: string };
+  { ok: true; actionable: boolean; summary: string; tasks: NormalizedTask[] } | { ok: false; reason: string };
 
 const MAX_FUTURE_DAYS = 5 * 366;
 
@@ -104,5 +103,8 @@ export function normalizeTask(t: ExtractedTask, ctx: { today: ISODate; timezone:
 }
 
 function stripCodeFence(s: string): string {
-  return s.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  return s
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "");
 }

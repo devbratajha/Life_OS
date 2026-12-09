@@ -51,10 +51,7 @@ export function ok<T>(data: T, status = 200) {
 }
 
 export function fail(code: ErrorCode, message: string, details?: unknown) {
-  return NextResponse.json(
-    { ok: false, error: { code, message, ...(details ? { details } : {}) } },
-    { status: STATUS[code] },
-  );
+  return NextResponse.json({ ok: false, error: { code, message, ...(details ? { details } : {}) } }, { status: STATUS[code] });
 }
 
 export interface AuthedContext {
@@ -66,9 +63,7 @@ export interface AuthedContext {
  * Wraps a route handler: authenticates the user and converts thrown errors
  * into safe JSON responses (no stack traces or internals leak to clients).
  */
-export function withAuth<Args extends unknown[]>(
-  handler: (ctx: AuthedContext, ...args: Args) => Promise<Response>,
-) {
+export function withAuth<Args extends unknown[]>(handler: (ctx: AuthedContext, ...args: Args) => Promise<Response>) {
   return async (...args: Args): Promise<Response> => {
     try {
       const supabase = await createClient();

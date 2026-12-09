@@ -69,27 +69,46 @@ export function TaskFilters({ values }: { values: FilterValues }) {
             {v.label}
           </button>
         ))}
-        {pending && <Spinner className="ml-2 size-3.5 text-faint" />}
+        {pending && <Spinner className="text-faint ml-2 size-3.5" />}
       </div>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
         <div className="relative col-span-2 sm:col-span-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" aria-hidden />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tasks" aria-label="Search tasks" className="pl-9" />
+          <Search className="text-faint pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search tasks"
+            aria-label="Search tasks"
+            className="pl-9"
+          />
         </div>
-        <Select aria-label="Category" value={values.category ?? ""} onChange={(e) => update({ category: e.target.value || undefined })}>
+        <Select
+          aria-label="Category"
+          value={values.category ?? ""}
+          onChange={(e) => update({ category: e.target.value || undefined })}
+        >
           <option value="">All categories</option>
           {CATEGORIES.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </Select>
-        <Select aria-label="Priority" value={values.priority ?? ""} onChange={(e) => update({ priority: e.target.value || undefined })}>
+        <Select
+          aria-label="Priority"
+          value={values.priority ?? ""}
+          onChange={(e) => update({ priority: e.target.value || undefined })}
+        >
           <option value="">Any priority</option>
           {PRIORITIES.map((p) => (
             <option key={p}>{p}</option>
           ))}
         </Select>
-        <Select aria-label="Sort" value={values.sort} onChange={(e) => update({ sort: e.target.value })} className="col-span-2 sm:col-span-1">
+        <Select
+          aria-label="Sort"
+          value={values.sort}
+          onChange={(e) => update({ sort: e.target.value })}
+          className="col-span-2 sm:col-span-1"
+        >
           <option value="deadline">Sort: Deadline</option>
           <option value="priority">Sort: Priority</option>
           <option value="created">Sort: Newest</option>
@@ -103,7 +122,7 @@ export function TaskFilters({ values }: { values: FilterValues }) {
             setQ("");
             update({ category: undefined, priority: undefined, q: undefined });
           }}
-          className="inline-flex items-center gap-1 text-[13px] text-muted hover:text-fg"
+          className="text-muted hover:text-fg inline-flex items-center gap-1 text-[13px]"
         >
           <X className="size-3.5" aria-hidden /> Clear filters
         </button>

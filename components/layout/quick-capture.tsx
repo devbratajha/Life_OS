@@ -30,7 +30,14 @@ export function QuickCaptureProvider({ children }: { children: ReactNode }) {
     function onKey(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null;
       const typing = target?.closest("input, textarea, select, [contenteditable=true]");
-      if (e.key.toLowerCase() === "c" && !e.metaKey && !e.ctrlKey && !e.altKey && !typing && !document.querySelector("dialog[open]")) {
+      if (
+        e.key.toLowerCase() === "c" &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !typing &&
+        !document.querySelector("dialog[open]")
+      ) {
         e.preventDefault();
         value.open();
       }
@@ -42,7 +49,13 @@ export function QuickCaptureProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      <Modal open={open} onClose={() => setOpen(false)} title="Quick capture" description="Type, paste, upload or speak. AI finds the tasks; you approve them." className="max-w-xl">
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Quick capture"
+        description="Type, paste, upload or speak. AI finds the tasks; you approve them."
+        className="max-w-xl"
+      >
         {openedAt && (
           <TaskContextProvider timezone={Intl.DateTimeFormat().resolvedOptions().timeZone} now={openedAt}>
             <CaptureComposer inlineResults autoFocus />
@@ -67,7 +80,10 @@ export function QuickCaptureButton({ className, compact = false }: { className?:
         type="button"
         onClick={open}
         aria-label="Quick capture"
-        className={cn("flex size-12 items-center justify-center rounded-full bg-accent text-accent-fg shadow-lg hover:bg-accent-hover", className)}
+        className={cn(
+          "bg-accent text-accent-fg hover:bg-accent-hover flex size-12 items-center justify-center rounded-full shadow-lg",
+          className,
+        )}
       >
         <Plus className="size-6" />
       </button>

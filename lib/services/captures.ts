@@ -112,11 +112,7 @@ export async function tasksForCapture({ supabase, userId }: AuthedContext, captu
  * a capture being processed is not processed twice, and task inserts are
  * keyed on (capture_id, extraction_index).
  */
-export async function runExtraction(
-  ctx: AuthedContext,
-  captureId: string,
-  imageBytes?: Buffer,
-): Promise<CaptureResult> {
+export async function runExtraction(ctx: AuthedContext, captureId: string, imageBytes?: Buffer): Promise<CaptureResult> {
   const capture = await getCapture(ctx, captureId);
 
   if (capture.extraction_status === "completed") {

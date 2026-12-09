@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: { default: "LifeOS: your AI personal assistant", template: "%s · LifeOS" },
   description: "Capture notes, screenshots, bills and voice memos. LifeOS turns them into tasks you approve.",
   applicationName: "LifeOS",
+  icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

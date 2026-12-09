@@ -20,7 +20,8 @@ export const POST = withAuth(async (ctx, request: Request, { params }: RouteCont
       throw new ApiError("invalid_input", "Request body must be valid JSON.");
     }
     const parsed = updateTaskSchema.safeParse(body);
-    if (!parsed.success) throw new ApiError("invalid_input", parsed.error.issues[0]?.message ?? "Invalid input.", flattenZod(parsed.error));
+    if (!parsed.success)
+      throw new ApiError("invalid_input", parsed.error.issues[0]?.message ?? "Invalid input.", flattenZod(parsed.error));
     edits = parsed.data;
   }
 

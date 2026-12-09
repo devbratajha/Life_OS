@@ -25,29 +25,47 @@ export interface ExtractionInput {
  */
 export async function requestExtraction(input: ExtractionInput): Promise<{ raw: string; model: string }> {
   if (fakeAiEnabled()) return { raw: JSON.stringify(fakeExtraction(input)), model: "fake" };
+  return generateJson({
+    system: EXTRACTION_SYSTEM_PROMPT,
+    user: buildUserPrompt({
+      text: input.text,
+      hasImage: Boolean(input.image),
+      source: input.source,
+      dateContext: input.dateContext,
+    }),
+    schema: EXTRACTION_JSON_SCHEMA,
+    image: input.image,
+    notConfiguredMessage: "AI extraction isn't configured yet. Your capture was saved. Add tasks manually or retry later.",
+  });
+}
 
+/**
+ * One structured-output Gemini call with a single retry on rate limits and
+ * server errors. Returns raw JSON text for the caller to validate.
+ */
+export async function generateJson(opts: {
+  system: string;
+  user: string;
+  schema: unknown;
+  image?: { mimeType: string; data: Buffer } | null;
+  timeoutMs?: number;
+  notConfiguredMessage?: string;
+}): Promise<{ raw: string; model: string }> {
   const { apiKey, model } = geminiEnv();
-  if (!apiKey) {
-    throw new ApiError(
-      "ai_not_configured",
-      "AI extraction isn't configured yet. Your capture was saved. Add tasks manually or retry later.",
-    );
-  }
+  if (!apiKey) throw new ApiError("ai_not_configured", opts.notConfiguredMessage ?? "AI features aren't configured yet.");
 
-  const parts: { text?: string; inlineData?: { mimeType: string; data: string } }[] = [
-    { text: buildUserPrompt({ text: input.text, hasImage: Boolean(input.image), source: input.source, dateContext: input.dateContext }) },
-  ];
-  if (input.image) parts.push({ inlineData: { mimeType: input.image.mimeType, data: input.image.data.toString("base64") } });
+  const parts: { text?: string; inlineData?: { mimeType: string; data: string } }[] = [{ text: opts.user }];
+  if (opts.image) parts.push({ inlineData: { mimeType: opts.image.mimeType, data: opts.image.data.toString("base64") } });
 
   const call = () =>
     getClient(apiKey).models.generateContent({
       model,
       contents: [{ role: "user", parts }],
       config: {
-        systemInstruction: EXTRACTION_SYSTEM_PROMPT,
+        systemInstruction: opts.system,
         responseMimeType: "application/json",
-        responseJsonSchema: EXTRACTION_JSON_SCHEMA,
-        httpOptions: { timeout: 45_000 },
+        responseJsonSchema: opts.schema,
+        httpOptions: { timeout: opts.timeoutMs ?? 45_000 },
       },
     });
 
@@ -75,9 +93,11 @@ function toApiError(err: unknown): ApiError {
   if (err instanceof ApiError) return err;
   if (err instanceof GeminiApiError) {
     console.error("[gemini] API error", err.status);
-    if (err.status === 429) return new ApiError("rate_limited", "The AI service is busy right now. Your capture was saved. Retry in a minute.");
+    if (err.status === 429)
+      return new ApiError("rate_limited", "The AI service is busy right now. Your capture was saved. Retry in a minute.");
     if (err.status === 400) return new ApiError("ai_invalid_output", "The AI couldn't process this input.");
-    if (err.status === 401 || err.status === 403) return new ApiError("ai_not_configured", "The AI API key is invalid or lacks access.");
+    if (err.status === 401 || err.status === 403)
+      return new ApiError("ai_not_configured", "The AI API key is invalid or lacks access.");
     return new ApiError("ai_unavailable", "The AI service is temporarily unavailable. Your capture was saved. Retry shortly.");
   }
   console.error("[gemini] request failed:", err instanceof Error ? err.name : "unknown");
@@ -85,6 +105,6 @@ function toApiError(err: unknown): ApiError {
 }
 
 /** Deterministic stand-in for automated tests only. Never enabled in production. */
-function fakeAiEnabled() {
+export function fakeAiEnabled() {
   return process.env.LIFEOS_FAKE_AI === "1" && process.env.VERCEL_ENV !== "production";
 }

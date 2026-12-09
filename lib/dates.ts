@@ -132,8 +132,18 @@ export function weekdayIndex(date: ISODate): number {
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_LONG = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 export function weekdayName(date: ISODate): string {
@@ -231,7 +241,5 @@ export function monthGrid(year: number, month1: number): ISODate[][] {
   const start = addDays(first, -startOffset);
   const daysInMonth = new Date(Date.UTC(year, month1, 0)).getUTCDate();
   const weeks = Math.ceil((startOffset + daysInMonth) / 7);
-  return Array.from({ length: weeks }, (_, w) =>
-    Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d)),
-  );
+  return Array.from({ length: weeks }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d)));
 }

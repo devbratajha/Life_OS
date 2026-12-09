@@ -33,7 +33,7 @@ export function AppShell({
     <QuickCaptureProvider>
       <div className="flex min-h-dvh">
         {/* Desktop sidebar */}
-        <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-canvas px-3 py-4 md:flex">
+        <aside className="border-line bg-canvas sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r px-3 py-4 md:flex">
           <div className="flex items-center justify-between px-2">
             <Link href="/dashboard" aria-label="LifeOS home">
               <Brand />
@@ -51,7 +51,7 @@ export function AppShell({
                 aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
                   "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors",
-                  isActive(item.href) ? "bg-subtle font-medium text-fg" : "text-muted hover:bg-subtle/70 hover:text-fg",
+                  isActive(item.href) ? "bg-subtle text-fg font-medium" : "text-muted hover:bg-subtle/70 hover:text-fg",
                 )}
               >
                 <item.icon className="size-4" aria-hidden />
@@ -60,21 +60,21 @@ export function AppShell({
               </Link>
             ))}
           </nav>
-          <div className="border-t border-line pt-3">{userMenu}</div>
+          <div className="border-line border-t pt-3">{userMenu}</div>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Mobile top bar */}
-          <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-canvas/90 px-4 backdrop-blur md:hidden">
+          <header className="border-line bg-canvas/90 sticky top-0 z-20 flex h-14 items-center justify-between border-b px-4 backdrop-blur md:hidden">
             <Link href="/dashboard" aria-label="LifeOS home">
               <Brand />
             </Link>
             <div className="flex items-center gap-1">
               {headerActions}
-              <Link href="/search" aria-label="Search" className="rounded-lg p-2 text-muted hover:bg-subtle hover:text-fg">
+              <Link href="/search" aria-label="Search" className="text-muted hover:bg-subtle hover:text-fg rounded-lg p-2">
                 <Search className="size-5" />
               </Link>
-              <Link href="/settings" aria-label="Settings" className="rounded-lg p-2 text-muted hover:bg-subtle hover:text-fg">
+              <Link href="/settings" aria-label="Settings" className="text-muted hover:bg-subtle hover:text-fg rounded-lg p-2">
                 <Settings className="size-5" />
               </Link>
             </div>
@@ -86,10 +86,15 @@ export function AppShell({
         {/* Mobile bottom tabs */}
         <nav
           aria-label="Main"
-          className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+          className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
         >
           {MOBILE_TABS.slice(0, 2).map((item) => (
-            <MobileTab key={item.href} item={item} active={isActive(item.href)} badge={item.href === "/inbox" ? inboxBadge : null} />
+            <MobileTab
+              key={item.href}
+              item={item}
+              active={isActive(item.href)}
+              badge={item.href === "/inbox" ? inboxBadge : null}
+            />
           ))}
           <div className="flex items-start justify-center">
             <QuickCaptureButton compact className="-mt-5" />

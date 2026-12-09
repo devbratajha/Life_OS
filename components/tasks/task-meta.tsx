@@ -16,7 +16,7 @@ export const CATEGORY_COLOR: Record<Category, string> = {
 
 export function CategoryLabel({ category, className }: { category: Category; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-xs text-muted", className)}>
+    <span className={cn("text-muted inline-flex items-center gap-1.5 text-xs", className)}>
       <span aria-hidden className="size-2 rounded-full" style={{ background: CATEGORY_COLOR[category] }} />
       {category}
     </span>
@@ -29,7 +29,7 @@ export function PriorityLabel({ priority, showMedium = false }: { priority: Prio
     <span
       className={cn(
         "inline-flex items-center gap-1 text-xs",
-        priority === "High" ? "font-medium text-danger" : priority === "Low" ? "text-faint" : "text-muted",
+        priority === "High" ? "text-danger font-medium" : priority === "Low" ? "text-faint" : "text-muted",
       )}
     >
       <Flag className="size-3" aria-hidden fill={priority === "High" ? "currentColor" : "none"} />
@@ -59,13 +59,13 @@ export function DeadlineLabel({
     <span
       className={cn(
         "inline-flex items-center gap-1 text-xs",
-        state === "overdue" && "font-medium text-danger",
-        state === "today" && "font-medium text-warn",
+        state === "overdue" && "text-danger font-medium",
+        state === "today" && "text-warn font-medium",
         (state === "soon" || state === "later") && "text-muted",
       )}
     >
       {task.deadline_ambiguous ? (
-        <AlertTriangle className="size-3 text-warn" aria-label="Date needs confirmation" />
+        <AlertTriangle className="text-warn size-3" aria-label="Date needs confirmation" />
       ) : (
         <CalendarClock className="size-3" aria-hidden />
       )}

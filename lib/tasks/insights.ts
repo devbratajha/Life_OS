@@ -115,3 +115,44 @@ export function dailySummary(d: DashboardData): string {
 export function daysUntil(task: Pick<Task, "due_date">, today: string): number | null {
   return task.due_date ? diffDays(today, task.due_date) : null;
 }
+
+export interface WeeklyStats {
+  days: { date: string; completed: number }[];
+  completedThisWeek: number;
+  completedPrevWeek: number;
+  open: number;
+  overdue: number;
+  importantUpcoming: Pick<Task, "id" | "title" | "due_date">[];
+}
+
+/**
+ * Last-7-days review built purely from database rows. Any AI phrasing is
+ * generated FROM this object, so it can't invent numbers.
+ */
+export function buildWeeklyStats(completed: Pick<Task, "completed_at">[], open: Task[], now: Date, tz: string): WeeklyStats {
+  const today = dateInTz(now, tz);
+  const start = addDays(today, -6);
+  const prevStart = addDays(today, -13);
+  const days = Array.from({ length: 7 }, (_, i) => ({ date: addDays(start, i), completed: 0 }));
+  let prev = 0;
+  for (const t of completed) {
+    if (!t.completed_at) continue;
+    const d = dateInTz(new Date(t.completed_at), tz);
+    const slot = days.find((x) => x.date === d);
+    if (slot) slot.completed++;
+    else if (d >= prevStart && d < start) prev++;
+  }
+  const horizon = addDays(today, 7);
+  return {
+    days,
+    completedThisWeek: days.reduce((n, d) => n + d.completed, 0),
+    completedPrevWeek: prev,
+    open: open.length,
+    overdue: open.filter((t) => deadlineState(t, now, tz) === "overdue").length,
+    importantUpcoming: open
+      .filter((t) => t.priority === "High" && t.due_date && t.due_date >= today && t.due_date <= horizon)
+      .sort(compareByUrgency(now, tz))
+      .slice(0, 3)
+      .map(({ id, title, due_date }) => ({ id, title, due_date })),
+  };
+}

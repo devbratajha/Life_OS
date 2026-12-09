@@ -20,7 +20,7 @@ export function useTaskActions() {
   const refresh = useCallback(() => startTransition(() => router.refresh()), [router]);
 
   const run = useCallback(
-    async <T,>(key: string, fn: () => Promise<T>, success?: string, undo?: () => void): Promise<T | null> => {
+    async <T>(key: string, fn: () => Promise<T>, success?: string, undo?: () => void): Promise<T | null> => {
       setBusy(key);
       try {
         const result = await fn();
@@ -54,7 +54,8 @@ export function useTaskActions() {
     busy,
     refresh,
     setCompleted,
-    create: (payload: TaskPayload) => run("create", () => api<Task>("/api/tasks", { method: "POST", json: payload }), "Task added"),
+    create: (payload: TaskPayload) =>
+      run("create", () => api<Task>("/api/tasks", { method: "POST", json: payload }), "Task added"),
     update: (task: Task, payload: Partial<TaskPayload>) =>
       run(`update:${task.id}`, () => api<Task>(`/api/tasks/${task.id}`, { method: "PATCH", json: payload }), "Changes saved"),
     remove: (task: Task) =>

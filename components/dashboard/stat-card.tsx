@@ -21,10 +21,13 @@ export function StatCard({
   return (
     <Link
       href={href}
-      className={cn("group rounded-xl border border-line bg-surface px-4 py-3.5 transition-colors hover:border-line-strong", className)}
+      className={cn(
+        "group border-line bg-surface hover:border-line-strong rounded-xl border px-4 py-3.5 transition-colors",
+        className,
+      )}
     >
       <div className="flex items-center justify-between">
-        <span className="text-[13px] text-muted">{label}</span>
+        <span className="text-muted text-[13px]">{label}</span>
         <Icon
           aria-hidden
           className={cn(
@@ -37,7 +40,9 @@ export function StatCard({
           )}
         />
       </div>
-      <p className={cn("mt-1.5 text-2xl font-semibold tabular-nums", highlight && tone === "danger" ? "text-danger" : "text-fg")}>{value}</p>
+      <p className={cn("mt-1.5 text-2xl font-semibold tabular-nums", highlight && tone === "danger" ? "text-danger" : "text-fg")}>
+        {value}
+      </p>
     </Link>
   );
 }

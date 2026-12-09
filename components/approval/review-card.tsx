@@ -18,7 +18,7 @@ export function ConfidenceIndicator({ value }: { value: number | null }) {
   const level = value >= 0.85 ? 3 : value >= 0.6 ? 2 : 1;
   const label = ["", "Low", "Medium", "High"][level];
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-muted" title={`AI confidence ${Math.round(value * 100)}%`}>
+    <span className="text-muted inline-flex items-center gap-1.5 text-xs" title={`AI confidence ${Math.round(value * 100)}%`}>
       <span className="flex items-end gap-0.5" aria-hidden>
         {[1, 2, 3].map((i) => (
           <span
@@ -55,8 +55,8 @@ export function ReviewCard({
 
   if (resolved) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-muted">
-        {resolved === "approved" ? <Check className="size-4 text-ok" /> : <X className="size-4" />}
+      <div className="border-line bg-surface text-muted flex items-center gap-2 rounded-xl border px-4 py-3 text-sm">
+        {resolved === "approved" ? <Check className="text-ok size-4" /> : <X className="size-4" />}
         <span className="truncate">
           {resolved === "approved" ? "Added" : "Dismissed"} “{task.title}”
         </span>
@@ -65,37 +65,35 @@ export function ReviewCard({
   }
 
   return (
-    <article className="rounded-xl border border-line bg-surface p-4" aria-label={`Suggested task: ${task.title}`}>
+    <article className="border-line bg-surface rounded-xl border p-4" aria-label={`Suggested task: ${task.title}`}>
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-[15px] leading-snug font-medium text-fg">{task.title}</h3>
+        <h3 className="text-fg text-[15px] leading-snug font-medium">{task.title}</h3>
         <ConfidenceIndicator value={task.confidence} />
       </div>
-      {task.description && <p className="mt-1 text-[13px] text-muted">{task.description}</p>}
+      {task.description && <p className="text-muted mt-1 text-[13px]">{task.description}</p>}
 
       <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
         {task.due_date ? (
           <DeadlineLabel task={task} now={now} timezone={timezone} today={today} />
         ) : (
-          <span className="text-xs text-faint">No deadline</span>
+          <span className="text-faint text-xs">No deadline</span>
         )}
         <CategoryLabel category={task.category} />
         <PriorityLabel priority={task.priority} showMedium />
-        {task.amount != null && (
-          <span className="text-xs font-medium text-fg">{formatAmount(task.amount, task.currency)}</span>
-        )}
+        {task.amount != null && <span className="text-fg text-xs font-medium">{formatAmount(task.amount, task.currency)}</span>}
       </div>
 
       {task.deadline_ambiguous && (
-        <p className="mt-3 flex gap-2 rounded-lg bg-warn-soft px-3 py-2 text-[13px] text-warn">
+        <p className="bg-warn-soft text-warn mt-3 flex gap-2 rounded-lg px-3 py-2 text-[13px]">
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           <span>{task.deadline_note ?? "Please confirm the date."} Use Edit to fix it.</span>
         </p>
       )}
       {task.duplicateOf && (
-        <p className="mt-3 flex gap-2 rounded-lg bg-subtle px-3 py-2 text-[13px] text-muted">
+        <p className="bg-subtle text-muted mt-3 flex gap-2 rounded-lg px-3 py-2 text-[13px]">
           <Copy className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           <span>
-            Looks like <span className="font-medium text-fg">“{task.duplicateOf.title}”</span>, already in your tasks.
+            Looks like <span className="text-fg font-medium">“{task.duplicateOf.title}”</span>, already in your tasks.
           </span>
         </p>
       )}
@@ -128,7 +126,12 @@ export function ReviewCard({
         </Button>
       </div>
 
-      <Modal open={editing} onClose={() => setEditing(false)} title="Review suggestion" description="Fix anything the AI got wrong, then approve.">
+      <Modal
+        open={editing}
+        onClose={() => setEditing(false)}
+        title="Review suggestion"
+        description="Fix anything the AI got wrong, then approve."
+      >
         <TaskForm
           task={task}
           timezone={timezone}

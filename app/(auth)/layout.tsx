@@ -8,7 +8,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <Link href="/" className="mb-8" aria-label="LifeOS home">
         <Brand />
       </Link>
-      <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 sm:p-8">{children}</div>
+      <div className="border-line bg-surface w-full max-w-sm rounded-2xl border p-6 sm:p-8">{children}</div>
     </div>
   );
 }

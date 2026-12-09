@@ -9,7 +9,11 @@ describe("request validation", () => {
   });
 
   it("applies task defaults and rejects a time without a date", () => {
-    expect(createTaskSchema.parse({ title: "Buy milk" })).toMatchObject({ category: "Other", priority: "Medium", due_date: null });
+    expect(createTaskSchema.parse({ title: "Buy milk" })).toMatchObject({
+      category: "Other",
+      priority: "Medium",
+      due_date: null,
+    });
     expect(createTaskSchema.safeParse({ title: "x", due_time: "10:00" }).success).toBe(false);
     expect(createTaskSchema.safeParse({ title: "x", priority: "Urgent" }).success).toBe(false);
   });
@@ -22,7 +26,11 @@ describe("request validation", () => {
   });
 
   it("parses list query params", () => {
-    expect(taskQuerySchema.parse({ category: "Finance", limit: "20" })).toMatchObject({ view: "active", category: "Finance", limit: 20 });
+    expect(taskQuerySchema.parse({ category: "Finance", limit: "20" })).toMatchObject({
+      view: "active",
+      category: "Finance",
+      limit: 20,
+    });
     expect(taskQuerySchema.safeParse({ limit: "5000" }).success).toBe(false);
   });
 });

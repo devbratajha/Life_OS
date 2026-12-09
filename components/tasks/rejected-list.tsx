@@ -11,12 +11,12 @@ import type { Task } from "@/types/db";
 export function RejectedList({ tasks, now }: { tasks: Task[]; now: string }) {
   const { restore, busy } = useTaskActions();
   return (
-    <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+    <ul className="divide-line border-line bg-surface divide-y rounded-xl border">
       {tasks.map((t) => (
         <li key={t.id} className="flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm text-muted line-through">{t.title}</p>
-            <div className="mt-1 flex items-center gap-3 text-xs text-faint">
+            <p className="text-muted truncate text-sm line-through">{t.title}</p>
+            <div className="text-faint mt-1 flex items-center gap-3 text-xs">
               <CategoryLabel category={t.category} />
               {t.rejected_at && <span>Rejected {timeAgo(t.rejected_at, new Date(now))}</span>}
             </div>

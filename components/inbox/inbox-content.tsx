@@ -17,7 +17,11 @@ export async function InboxContent() {
     <TaskContextProvider timezone={profile.timezone} now={now}>
       <section className="mt-10" aria-labelledby="review-heading">
         <SectionHeader
-          title={<span id="review-heading">Waiting for review {queue.length > 0 && <span className="text-faint">· {queue.length}</span>}</span>}
+          title={
+            <span id="review-heading">
+              Waiting for review {queue.length > 0 && <span className="text-faint">· {queue.length}</span>}
+            </span>
+          }
           description="AI suggestions never reach your list until you approve them."
         />
         <ReviewQueue items={queue} />
@@ -28,7 +32,7 @@ export async function InboxContent() {
           title={<span id="history-heading">Recent captures</span>}
           description="Everything you've sent to LifeOS, kept even if extraction fails."
           action={
-            <Link href="/tasks?view=rejected" className="text-[13px] font-medium text-accent hover:underline">
+            <Link href="/tasks?view=rejected" className="text-accent text-[13px] font-medium hover:underline">
               Rejected suggestions
             </Link>
           }

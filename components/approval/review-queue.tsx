@@ -66,18 +66,18 @@ export function ReviewQueue({ items }: { items: Item[] }) {
                     <img
                       src={`/api/captures/${group.capture.id}/image`}
                       alt="Captured image"
-                      className="size-14 rounded-lg border border-line object-cover"
+                      className="border-line size-14 rounded-lg border object-cover"
                     />
                   </a>
                 ) : null}
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 text-xs text-faint">
+                  <p className="text-faint flex items-center gap-1.5 text-xs">
                     <Icon className="size-3.5" aria-hidden />
                     {source?.label} · {timeAgo(group.capture.created_at, now)}
                     {group.tasks.length > 1 && <> · {group.tasks.length} suggestions</>}
                   </p>
                   {group.capture.raw_text && (
-                    <p className="mt-1 line-clamp-2 text-[13px] text-muted italic">“{group.capture.raw_text}”</p>
+                    <p className="text-muted mt-1 line-clamp-2 text-[13px] italic">“{group.capture.raw_text}”</p>
                   )}
                 </div>
                 {group.tasks.length > 1 && (

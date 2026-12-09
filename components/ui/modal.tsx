@@ -41,7 +41,7 @@ export function Modal({
       }}
       aria-labelledby="modal-title"
       className={cn(
-        "m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-line bg-surface p-0 text-fg shadow-2xl",
+        "border-line bg-surface text-fg m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border p-0 shadow-2xl",
         "backdrop:bg-black/40 backdrop:backdrop-blur-[2px]",
         className,
       )}
@@ -53,12 +53,12 @@ export function Modal({
               <h2 id="modal-title" className="text-base font-semibold">
                 {title}
               </h2>
-              {description && <p className="mt-0.5 text-[13px] text-muted">{description}</p>}
+              {description && <p className="text-muted mt-0.5 text-[13px]">{description}</p>}
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="-mt-1 -mr-1 rounded-lg p-1.5 text-muted hover:bg-subtle hover:text-fg"
+              className="text-muted hover:bg-subtle hover:text-fg -mt-1 -mr-1 rounded-lg p-1.5"
               aria-label="Close"
             >
               <X className="size-4" />

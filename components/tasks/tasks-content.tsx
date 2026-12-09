@@ -55,7 +55,9 @@ export async function TasksContent({ searchParams }: { searchParams: Promise<Rec
   return (
     <TaskContextProvider timezone={tz} now={now.toISOString()}>
       <PageHeader title="My Tasks" description="Everything you've approved or added." action={<NewTaskButton />} />
-      <TaskFilters values={{ view: query.view, category: query.category, priority: query.priority, sort: query.sort, q: query.q }} />
+      <TaskFilters
+        values={{ view: query.view, category: query.category, priority: query.priority, sort: query.sort, q: query.q }}
+      />
 
       <div className="mt-6">
         {tasks.length === 0 ? (
@@ -64,7 +66,13 @@ export async function TasksContent({ searchParams }: { searchParams: Promise<Rec
           ) : (
             <EmptyState
               icon={ListChecks}
-              title={query.view === "completed" ? "Nothing completed yet" : query.view === "rejected" ? "No rejected suggestions" : "No tasks here"}
+              title={
+                query.view === "completed"
+                  ? "Nothing completed yet"
+                  : query.view === "rejected"
+                    ? "No rejected suggestions"
+                    : "No tasks here"
+              }
               description={query.view === "active" ? "Capture something or add a task manually." : undefined}
             />
           )
@@ -76,7 +84,9 @@ export async function TasksContent({ searchParams }: { searchParams: Promise<Rec
               .filter((s) => groups.has(s))
               .map((s) => (
                 <section key={s} aria-label={GROUP_LABEL[s]}>
-                  <h2 className={`mb-2 text-xs font-medium tracking-wide uppercase ${s === "overdue" ? "text-danger" : "text-faint"}`}>
+                  <h2
+                    className={`mb-2 text-xs font-medium tracking-wide uppercase ${s === "overdue" ? "text-danger" : "text-faint"}`}
+                  >
                     {GROUP_LABEL[s]} <span className="text-faint">· {groups.get(s)!.length}</span>
                   </h2>
                   <TaskList tasks={groups.get(s)!} />
@@ -88,18 +98,21 @@ export async function TasksContent({ searchParams }: { searchParams: Promise<Rec
         )}
 
         {total > PAGE_SIZE && (
-          <nav className="mt-6 flex items-center justify-between text-[13px] text-muted" aria-label="Pagination">
+          <nav className="text-muted mt-6 flex items-center justify-between text-[13px]" aria-label="Pagination">
             <span>
               {query.offset + 1}–{Math.min(query.offset + PAGE_SIZE, total)} of {total}
             </span>
             <div className="flex gap-2">
               {query.offset > 0 && (
-                <Link href={pageLink(Math.max(0, query.offset - PAGE_SIZE))} className="inline-flex items-center gap-1 hover:text-fg">
+                <Link
+                  href={pageLink(Math.max(0, query.offset - PAGE_SIZE))}
+                  className="hover:text-fg inline-flex items-center gap-1"
+                >
                   <ChevronLeft className="size-4" /> Previous
                 </Link>
               )}
               {query.offset + PAGE_SIZE < total && (
-                <Link href={pageLink(query.offset + PAGE_SIZE)} className="inline-flex items-center gap-1 hover:text-fg">
+                <Link href={pageLink(query.offset + PAGE_SIZE)} className="hover:text-fg inline-flex items-center gap-1">
                   Next <ChevronRight className="size-4" />
                 </Link>
               )}

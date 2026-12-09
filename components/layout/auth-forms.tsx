@@ -60,19 +60,25 @@ export function LoginForm() {
         <Input id="email" type="email" autoComplete="email" autoFocus aria-invalid={!!errors.email} {...register("email")} />
       </Field>
       <Field label="Password" htmlFor="password" error={errors.password?.message}>
-        <Input id="password" type="password" autoComplete="current-password" aria-invalid={!!errors.password} {...register("password")} />
+        <Input
+          id="password"
+          type="password"
+          autoComplete="current-password"
+          aria-invalid={!!errors.password}
+          {...register("password")}
+        />
       </Field>
       {error && (
-        <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-[13px] text-danger">
+        <p role="alert" className="bg-danger-soft text-danger rounded-lg px-3 py-2 text-[13px]">
           {error}
         </p>
       )}
       <Button type="submit" className="w-full justify-center" loading={isSubmitting}>
         Sign in
       </Button>
-      <p className="text-center text-[13px] text-muted">
+      <p className="text-muted text-center text-[13px]">
         New to LifeOS?{" "}
-        <Link href="/signup" className="font-medium text-accent hover:underline">
+        <Link href="/signup" className="text-accent font-medium hover:underline">
           Create an account
         </Link>
       </p>
@@ -94,8 +100,9 @@ export function SignupForm() {
     return (
       <div className="text-center" role="status">
         <h2 className="text-base font-semibold">Check your email</h2>
-        <p className="mt-2 text-sm text-muted">
-          We sent a confirmation link to <span className="font-medium text-fg">{sentTo}</span>. Open it to finish setting up your account.
+        <p className="text-muted mt-2 text-sm">
+          We sent a confirmation link to <span className="text-fg font-medium">{sentTo}</span>. Open it to finish setting up your
+          account.
         </p>
       </div>
     );
@@ -129,19 +136,25 @@ export function SignupForm() {
         <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
       </Field>
       <Field label="Password" htmlFor="password" error={errors.password?.message} hint="At least 8 characters">
-        <Input id="password" type="password" autoComplete="new-password" aria-invalid={!!errors.password} {...register("password")} />
+        <Input
+          id="password"
+          type="password"
+          autoComplete="new-password"
+          aria-invalid={!!errors.password}
+          {...register("password")}
+        />
       </Field>
       {error && (
-        <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-[13px] text-danger">
+        <p role="alert" className="bg-danger-soft text-danger rounded-lg px-3 py-2 text-[13px]">
           {error}
         </p>
       )}
       <Button type="submit" className="w-full justify-center" loading={isSubmitting}>
         Create account
       </Button>
-      <p className="text-center text-[13px] text-muted">
+      <p className="text-muted text-center text-[13px]">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-accent hover:underline">
+        <Link href="/login" className="text-accent font-medium hover:underline">
           Sign in
         </Link>
       </p>
