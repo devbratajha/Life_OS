@@ -1,69 +1,96 @@
-import Image from "next/image";
+import { ArrowRight, Check, FileText, ImageIcon, Mic, ShieldCheck, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { Brand } from "@/components/layout/brand";
+import { LinkButton } from "@/components/ui/button";
 
-export default function Home() {
+const STEPS = [
+  { icon: Sparkles, title: "Capture anything", body: "Type a thought, paste a message, upload a screenshot of a notice or a photo of a bill, or just say it." },
+  { icon: Check, title: "AI drafts the tasks", body: "Deadlines, categories, priorities and amounts are pulled out, and unclear dates are flagged rather than guessed." },
+  { icon: ShieldCheck, title: "You stay in control", body: "Every suggestion waits for your approval. Edit or reject anything before it reaches your list." },
+];
+
+export default function Landing() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <div className="min-h-dvh">
+      <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
+        <Brand />
+        <nav className="flex items-center gap-2">
+          <LinkButton href="/login" variant="ghost">
+            Sign in
+          </LinkButton>
+          <LinkButton href="/signup">Get started</LinkButton>
+        </nav>
+      </header>
+
+      <main className="mx-auto max-w-5xl px-5">
+        <section className="grid items-center gap-12 py-14 md:grid-cols-[1.1fr_1fr] md:py-24">
+          <div>
+            <h1 className="text-4xl leading-[1.1] font-semibold tracking-tight text-fg sm:text-5xl">
+              Stop organising.
+              <br />
+              Just tell LifeOS.
+            </h1>
+            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-muted">
+              Deadlines arrive in screenshots, bills, chats and passing thoughts. Drop them into one inbox and get a clean, prioritised task list
+              that you approve.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <LinkButton href="/signup" size="lg">
+                Create free account <ArrowRight className="size-4" aria-hidden />
+              </LinkButton>
+              <LinkButton href="/login" size="lg" variant="secondary">
+                Sign in
+              </LinkButton>
+            </div>
+          </div>
+
+          {/* Illustration of the capture → review flow (static, not user data) */}
+          <div aria-hidden className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
+            <div className="rounded-xl border border-line bg-canvas p-3 text-[13px] text-muted">
+              <div className="mb-2 flex gap-3 text-xs text-faint">
+                <span className="flex items-center gap-1 text-fg">
+                  <FileText className="size-3.5" /> Write
+                </span>
+                <span className="flex items-center gap-1">
+                  <ImageIcon className="size-3.5" /> Image
+                </span>
+                <span className="flex items-center gap-1">
+                  <Mic className="size-3.5" /> Voice
+                </span>
+              </div>
+              Electricity bill of Rs. 1450 due Dec 15. Also submit ML assignment by Friday, it&apos;s important
+            </div>
+            <div className="mt-3 space-y-2">
+              {[
+                { t: "Pay electricity bill", m: "Dec 15 · Finance · ₹1,450" },
+                { t: "Submit ML assignment", m: "Friday · Academics · High" },
+              ].map((x) => (
+                <div key={x.t} className="flex items-center justify-between rounded-xl border border-line px-3 py-2.5">
+                  <div>
+                    <p className="text-sm font-medium text-fg">{x.t}</p>
+                    <p className="text-xs text-muted">{x.m}</p>
+                  </div>
+                  <span className="rounded-md bg-accent px-2 py-1 text-xs font-medium text-accent-fg">Approve</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="grid gap-6 border-t border-line py-14 sm:grid-cols-3">
+          {STEPS.map((s) => (
+            <div key={s.title}>
+              <s.icon className="size-5 text-accent" aria-hidden />
+              <h2 className="mt-3 text-[15px] font-semibold text-fg">{s.title}</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">{s.body}</p>
+            </div>
+          ))}
+        </section>
       </main>
+
+      <footer className="mx-auto max-w-5xl border-t border-line px-5 py-6 text-xs text-faint">
+        LifeOS · Your data is private to your account. <Link href="/login" className="hover:text-fg">Sign in</Link>
+      </footer>
     </div>
   );
 }

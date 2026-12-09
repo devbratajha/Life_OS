@@ -123,3 +123,13 @@ export const extractionResultSchema = z.object({
 
 export type ExtractedTask = z.infer<typeof extractedTaskSchema>;
 export type ExtractionResult = z.infer<typeof extractionResultSchema>;
+
+export const searchSchema = z.object({
+  q: trimmed(200).default(""),
+  status: z.enum(["open", "completed", "all"]).default("all"),
+  category: categorySchema.optional(),
+  priority: prioritySchema.optional(),
+  from: isoDate.optional(),
+  to: isoDate.optional(),
+});
+export type SearchInput = z.infer<typeof searchSchema>;
