@@ -1,7 +1,7 @@
 import { ok, withAuth } from "@/lib/api";
 import { writeWeeklySummary } from "@/lib/gemini/summary";
 import { getProfile } from "@/lib/services/profile";
-import { consumeAiQuota } from "@/lib/services/rate-limit";
+import { consumeQuota } from "@/lib/services/rate-limit";
 import { getDashboardTasks } from "@/lib/services/tasks";
 import { buildWeeklyStats } from "@/lib/tasks/insights";
 
@@ -12,6 +12,6 @@ import { buildWeeklyStats } from "@/lib/tasks/insights";
 export const POST = withAuth(async (ctx) => {
   const [profile, data] = await Promise.all([getProfile(ctx), getDashboardTasks(ctx)]);
   const stats = buildWeeklyStats(data.recentlyCompleted, data.open, new Date(), profile.timezone);
-  await consumeAiQuota(ctx.supabase, ctx.userId, "summary");
+  await consumeQuota(ctx.supabase, "summary");
   return ok({ summary: await writeWeeklySummary(stats), stats });
 });

@@ -4,3 +4,5 @@ supabase/.temp
 package-lock.json
 AGENTS.md
 CLAUDE.md
+supabase/config.jsonc
+tsconfig.json

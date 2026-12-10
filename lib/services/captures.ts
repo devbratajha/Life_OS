@@ -6,7 +6,7 @@ import { requestExtraction } from "@/lib/gemini/client";
 import { parseExtraction } from "@/lib/gemini/normalize";
 import { PROMPT_VERSION } from "@/lib/gemini/prompt";
 import { getProfile } from "@/lib/services/profile";
-import { consumeAiQuota } from "@/lib/services/rate-limit";
+import { consumeQuota } from "@/lib/services/rate-limit";
 import { EXTENSION, sha256, textFingerprint } from "@/lib/utils/files";
 import type { Capture, Task } from "@/types/db";
 
@@ -123,7 +123,7 @@ export async function runExtraction(ctx: AuthedContext, captureId: string, image
     throw new ApiError("conflict", "This capture is already being processed.");
   }
 
-  await consumeAiQuota(ctx.supabase, ctx.userId, "extract");
+  await consumeQuota(ctx.supabase, "extract");
 
   // Claim the capture so concurrent requests can't both run the AI.
   let claim = ctx.supabase

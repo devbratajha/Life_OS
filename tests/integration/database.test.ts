@@ -128,6 +128,32 @@ describe.skipIf(!reachable)("database security model", () => {
     expect(count).toBe(1);
   });
 
+  it("deleting a capture keeps its tasks and detaches them", async () => {
+    const cap = await insertCapture(a.client, a.id);
+    const { data: t } = await a.client
+      .from("tasks")
+      .insert({ user_id: a.id, capture_id: cap.id, extraction_index: 0, title: "Survives", source_type: "text" })
+      .select()
+      .single();
+    const del = await a.client.from("captures").delete().eq("id", cap.id);
+    expect(del.error).toBeNull();
+    const { data: after } = await a.client.from("tasks").select("capture_id, extraction_index").eq("id", t!.id).single();
+    expect(after).toEqual({ capture_id: null, extraction_index: null });
+    // Re-linking to another capture is still forbidden.
+    const other = await insertCapture(a.client, a.id);
+    const relink = await a.client.from("tasks").update({ capture_id: other.id }).eq("id", t!.id);
+    expect(relink.error?.message).toMatch(/Immutable/);
+  });
+
+  it("enforces the AI quota atomically under parallel requests", async () => {
+    const results = await Promise.all(
+      Array.from({ length: 40 }, () => a.client.rpc("consume_quota", { p_kind: "search", p_per_minute: 8, p_per_day: 200 })),
+    );
+    expect(results.every((r) => !r.error)).toBe(true);
+    expect(results.filter((r) => r.data === "ok")).toHaveLength(8);
+    expect(results.filter((r) => r.data === "minute")).toHaveLength(32);
+  });
+
   it("stores images privately per user folder", async () => {
     const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
     const own = await a.client.storage.from("captures").upload(`${a.id}/test.png`, png, { contentType: "image/png" });

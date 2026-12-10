@@ -4,6 +4,8 @@
 
 ![CI](https://github.com/vedcoder/lifeos/actions/workflows/ci.yml/badge.svg)
 
+> **Setting this up on a new machine or deploying it? Start with [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md):** a step-by-step handover guide with every tool, account, key and command.
+
 ## Contents
 
 - [Features](#features)
@@ -20,17 +22,17 @@
 
 ## Features
 
-| Area                  | What it does                                                                                                                                                                                                                                                                               |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Universal inbox**   | Capture by typing, pasting (text _or_ images), uploading screenshots/bills (JPG, PNG, WebP, HEIC up to 8 MB), or speaking (Web Speech API, with an editable transcript). Installable as a PWA with a **share target**, so on Android you can share text or links from any app into LifeOS. |
-| **AI extraction**     | Gemini turns captures into tasks: title, notes, deadline (date-only or timed), category, priority, amount and currency, plus a confidence score. Multiple tasks per capture. Non-actionable input produces nothing.                                                                        |
-| **Approval workflow** | Every AI suggestion is **pending** until you approve, edit-and-approve, or reject it. Bulk approve, undo, restore rejected suggestions. Warnings for ambiguous dates ("next Friday") and likely duplicates.                                                                                |
-| **Dashboard**         | Timezone-aware greeting, a plain-language summary of your day, stats (due today, overdue, next 7 days, open, completed), today's priorities, upcoming deadlines, weekly review with an optional AI-written recap, recent activity, inline quick capture.                                   |
-| **Task management**   | Works without AI: create, edit, delete, complete, reopen. Filter by status, category, priority; sort by deadline, priority or newest; grouped by urgency. Filters live in the URL.                                                                                                         |
-| **Calendar**          | Month view of deadlines with per-day detail.                                                                                                                                                                                                                                               |
-| **Search**            | Database search across tasks and original captured text, with status, category and date-range filters. **Ask AI** interprets plain English ("finance tasks due this week") into filters, but only when you ask.                                                                            |
-| **Reminders**         | In-app notification centre with due-soon, due-today and overdue reminders, configurable lead time and overdue alerts. Generated idempotently on page load **and** by a daily scheduled job (Vercel Cron).                                                                                  |
-| **Resilience**        | Captures are saved before AI runs; if extraction fails they're kept and can be retried. The app stays fully usable without an AI key.                                                                                                                                                      |
+| Area                  | What it does                                                                                                                                                                                                                                                                                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Universal inbox**   | Capture by typing, pasting (text _or_ images), uploading screenshots/bills (JPG, PNG, WebP, HEIC; large photos are compressed in the browser to fit the 4 MB upload limit), or speaking (Web Speech API, with an editable transcript). Installable as a PWA with a **share target**, so on Android you can share text or links from any app into LifeOS. |
+| **AI extraction**     | Gemini turns captures into tasks: title, notes, deadline (date-only or timed), category, priority, amount and currency, plus a confidence score. Multiple tasks per capture. Non-actionable input produces nothing.                                                                                                                                      |
+| **Approval workflow** | Every AI suggestion is **pending** until you approve, edit-and-approve, or reject it. Bulk approve, undo, restore rejected suggestions. Warnings for ambiguous dates ("next Friday") and likely duplicates.                                                                                                                                              |
+| **Dashboard**         | Timezone-aware greeting, a plain-language summary of your day, stats (due today, overdue, next 7 days, open, completed), today's priorities, upcoming deadlines, weekly review with an optional AI-written recap, recent activity, inline quick capture.                                                                                                 |
+| **Task management**   | Works without AI: create, edit, delete, complete, reopen. Filter by status, category, priority; sort by deadline, priority or newest; grouped by urgency. Filters live in the URL.                                                                                                                                                                       |
+| **Calendar**          | Month view of deadlines with per-day detail.                                                                                                                                                                                                                                                                                                             |
+| **Search**            | Database search across tasks and original captured text, with status, category and date-range filters. **Ask AI** interprets plain English ("finance tasks due this week") into filters, but only when you ask.                                                                                                                                          |
+| **Reminders**         | In-app notification centre with due-soon, due-today and overdue reminders, configurable lead time and overdue alerts. Generated idempotently on page load **and** by a daily scheduled job (Vercel Cron).                                                                                                                                                |
+| **Resilience**        | Captures are saved before AI runs; if extraction fails they're kept and can be retried. The app stays fully usable without an AI key.                                                                                                                                                                                                                    |
 
 ## Architecture
 
@@ -93,7 +95,7 @@ A date-only task is due by the end of that day and becomes overdue the next day.
 
 ## Database
 
-PostgreSQL 17 via Supabase. Schema: [`supabase/migrations/20261209000000_initial_schema.sql`](supabase/migrations/20261209000000_initial_schema.sql).
+PostgreSQL 17 via Supabase. Schema: [`supabase/migrations/`](supabase/migrations): `20261209000000_initial_schema.sql` (tables, RLS, triggers, storage) and `20261211000000_hardening.sql` (capture-deletion fix, atomic quota function, explicit grants).
 
 ```
 auth.users 1─1 profiles      (full_name, timezone, reminder_lead_days, notify_overdue)
@@ -124,7 +126,7 @@ reject│ restore          └──────reopen────────�
 - **Dates:** the model gets a pre-computed calendar of the next 21 days, so it looks dates up instead of doing arithmetic.
 - **Validation** ([`lib/gemini/normalize.ts`](lib/gemini/normalize.ts)): Zod checks every field. Malformed output fails safely (the capture is kept, marked failed, retryable). Past or far-future dates and unresolved deadline phrases are flagged for review.
 - **Failures:** one automatic retry on 429/5xx. Errors map to clear user-facing messages, and keys and stack traces are never exposed.
-- **Rate limits:** 8 AI calls per minute and 200 per day per user (`ai_requests` table).
+- **Rate limits:** 8 AI calls per minute and 200 per day per user, plus 20 captures per minute, enforced atomically by the `consume_quota` database function.
 - **Cost control:** search uses the database. The AI is only called for captures and when the user clicks _Ask AI_ or _Summarise my week_. The weekly summary receives only computed statistics, so it can't invent activity.
 
 ## Security
@@ -186,8 +188,8 @@ Without `GEMINI_API_KEY` everything except AI extraction still works: captures a
 | Suite                                                  | Count | Covers                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------------------------------------ | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Unit ([`tests/unit`](tests/unit))                      | 44    | Timezone and DST maths, deadline states, AI output validation (valid, malformed, past dates, duplicates, amounts), urgency sorting, dashboard and weekly stats, duplicate detection, reminders, request schemas, upload sniffing                                                                                                                                                             |
-| Integration ([`tests/integration`](tests/integration)) | 8     | Against real Postgres: RLS isolation between users, sign-up profile trigger, timezone validation, lifecycle trigger, "AI tasks can't be auto-approved", idempotent extraction, private storage, anonymous access                                                                                                                                                                             |
-| End-to-end ([`tests/e2e`](tests/e2e))                  | 15    | Registration → login → capture → extraction → approval → dashboard → completion; multi-task approve/edit/reject; bulk approve; non-actionable input; duplicate capture; AI outage + retry; image upload with signed URL; unsupported files; manual tasks, filters, complete/reopen; unauthenticated API access; cross-user access; invalid and oversized input; mobile layout and navigation |
+| Integration ([`tests/integration`](tests/integration)) | 10    | Against real Postgres: RLS isolation between users, sign-up profile trigger, timezone validation, lifecycle trigger, "AI tasks can't be auto-approved", idempotent extraction, private storage, anonymous access                                                                                                                                                                             |
+| End-to-end ([`tests/e2e`](tests/e2e))                  | 18    | Registration → login → capture → extraction → approval → dashboard → completion; multi-task approve/edit/reject; bulk approve; non-actionable input; duplicate capture; AI outage + retry; image upload with signed URL; unsupported files; manual tasks, filters, complete/reopen; unauthenticated API access; cross-user access; invalid and oversized input; mobile layout and navigation |
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs lint, typecheck and all three suites against a fresh local Supabase stack on every push.
 

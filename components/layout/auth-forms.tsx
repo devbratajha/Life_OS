@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -35,9 +35,17 @@ function friendlyAuthError(message: string) {
   return message;
 }
 
+const noopSubscribe = () => () => {};
+
 export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  // Client-only read of ?error=confirm (set by /auth/confirm when a link can't be verified).
+  const confirmFailed = useSyncExternalStore(
+    noopSubscribe,
+    () => new URLSearchParams(window.location.search).get("error") === "confirm",
+    () => false,
+  );
   const {
     register,
     handleSubmit,
@@ -56,6 +64,12 @@ export function LoginForm() {
         router.refresh();
       })}
     >
+      {confirmFailed && !error && (
+        <p role="status" className="bg-warn-soft text-warn rounded-lg px-3 py-2 text-[13px]">
+          That confirmation link couldn&apos;t be completed here (it may be expired, or opened on a different device). If you
+          already clicked it once, your email is confirmed: just sign in.
+        </p>
+      )}
       <Field label="Email" htmlFor="email" error={errors.email?.message}>
         <Input id="email" type="email" autoComplete="email" autoFocus aria-invalid={!!errors.email} {...register("email")} />
       </Field>

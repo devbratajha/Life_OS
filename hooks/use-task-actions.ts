@@ -75,11 +75,20 @@ export function useTaskActions() {
       ),
     restore: (task: Task) =>
       run(`restore:${task.id}`, () => api(`/api/tasks/${task.id}/restore`, { method: "POST" }), "Moved back to review"),
-    approveMany: (ids: string[]) =>
-      run(
-        "bulk",
-        () => api<{ approved: number }>("/api/tasks/bulk-approve", { method: "POST", json: { ids } }),
-        `Approved ${ids.length} suggestion${ids.length === 1 ? "" : "s"}`,
-      ),
+    approveMany: async (ids: string[]) => {
+      const result = await run("bulk", () =>
+        api<{ approved: number; results: { ok: boolean }[] }>("/api/tasks/bulk-approve", { method: "POST", json: { ids } }),
+      );
+      if (result) {
+        const failed = ids.length - result.approved;
+        show(
+          failed
+            ? `Approved ${result.approved}; ${failed} couldn't be approved (refresh to see why).`
+            : `Approved ${result.approved} suggestion${result.approved === 1 ? "" : "s"}`,
+          failed ? "error" : "success",
+        );
+      }
+      return result;
+    },
   };
 }

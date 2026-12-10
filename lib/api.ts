@@ -103,7 +103,10 @@ export async function parseJson<S extends z.ZodType>(request: Request, schema: S
 
 /** Converts a Supabase/PostgREST error into an ApiError without exposing SQL details. */
 export function dbError(error: { code?: string; message?: string } | null, fallback = "Database error."): ApiError {
-  if (error?.code === "23514" || error?.code === "22023") {
+  if (error?.code === "22023") {
+    return new ApiError("invalid_input", error.message?.split("\n")[0] ?? fallback);
+  }
+  if (error?.code === "23514") {
     // CHECK constraint / tasks_guard trigger / invalid timezone
     return new ApiError("conflict", error.message?.split("\n")[0] ?? fallback);
   }

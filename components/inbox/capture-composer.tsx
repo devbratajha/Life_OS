@@ -11,6 +11,7 @@ import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import { api, ApiClientError } from "@/lib/api-client";
 import { IMAGE_MIME_TYPES, LIMITS } from "@/lib/constants";
 import { cn } from "@/lib/utils/cn";
+import { prepareImage, RAW_IMAGE_MAX_BYTES } from "@/lib/utils/compress-image";
 import type { Capture } from "@/types/db";
 
 type Mode = "text" | "image" | "voice";
@@ -70,32 +71,38 @@ export function CaptureComposer({
 
   const working = status.kind === "working";
 
-  function pickImage(file: File | undefined | null) {
+  async function pickImage(file: File | undefined | null) {
     if (!file) return;
     if (!IMAGE_MIME_TYPES.includes(file.type as (typeof IMAGE_MIME_TYPES)[number]) && !/\.(heic|heif)$/i.test(file.name)) {
       setStatus({ kind: "error", message: "That file type isn't supported. Use a JPG, PNG, WebP or HEIC image." });
       return;
     }
-    if (file.size > LIMITS.imageMaxBytes) {
-      setStatus({ kind: "error", message: "That image is larger than 8 MB. Try a screenshot or a smaller photo." });
+    if (file.size > RAW_IMAGE_MAX_BYTES) {
+      setStatus({ kind: "error", message: "That image is over 30 MB. Try a screenshot or a smaller photo." });
       return;
     }
-    setStatus({ kind: "idle" });
     setMode("image");
-    setImage(file);
+    if (file.size > LIMITS.imageMaxBytes * 0.9) setStatus({ kind: "working", label: "Optimising the image…" });
+    try {
+      const ready = await prepareImage(file, LIMITS.imageMaxBytes);
+      setStatus({ kind: "idle" });
+      setImage(ready);
+    } catch (err) {
+      setStatus({ kind: "error", message: err instanceof Error ? err.message : "Couldn't use that image." });
+    }
   }
 
   function onPaste(e: ClipboardEvent) {
     const file = [...e.clipboardData.items].find((i) => i.kind === "file" && i.type.startsWith("image/"))?.getAsFile();
     if (file) {
       e.preventDefault();
-      pickImage(file);
+      void pickImage(file);
     }
   }
 
   function onDrop(e: DragEvent) {
     e.preventDefault();
-    pickImage(e.dataTransfer.files?.[0]);
+    void pickImage(e.dataTransfer.files?.[0]);
   }
 
   async function submit() {
@@ -209,7 +216,9 @@ export function CaptureComposer({
                 >
                   <Upload className="text-muted size-5" aria-hidden />
                   <span className="text-fg text-sm font-medium">Upload a screenshot, bill or notice</span>
-                  <span className="text-faint text-xs">Drop, paste or browse · JPG, PNG, WebP, HEIC · up to 8 MB</span>
+                  <span className="text-faint text-xs">
+                    Drop, paste or browse · JPG, PNG, WebP, HEIC · large photos are optimised automatically
+                  </span>
                 </button>
               )}
               <input
@@ -220,7 +229,7 @@ export function CaptureComposer({
                 tabIndex={-1}
                 aria-label="Choose image"
                 onChange={(e) => {
-                  pickImage(e.target.files?.[0]);
+                  void pickImage(e.target.files?.[0]);
                   e.target.value = "";
                 }}
               />

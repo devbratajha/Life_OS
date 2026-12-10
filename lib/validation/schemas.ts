@@ -66,7 +66,7 @@ export const updateTaskSchema = z
   .refine((t) => Object.keys(t).length > 0, "Nothing to update")
   .refine((t) => !(t.due_time && t.due_date === null), { message: "A time needs a date", path: ["due_time"] });
 
-export const bulkIdsSchema = z.object({ ids: z.array(uuidSchema).min(1).max(50) });
+export const bulkIdsSchema = z.object({ ids: z.array(uuidSchema).min(1).max(100) });
 
 export const TASK_SORTS = ["deadline", "priority", "created"] as const;
 export const TASK_VIEWS = ["active", "completed", "pending", "rejected", "all"] as const;

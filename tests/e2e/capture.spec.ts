@@ -128,3 +128,54 @@ test("manual tasks, filters, completion and reopening", async ({ page }) => {
   await page.getByRole("checkbox", { name: "Reopen Pay credit card bill" }).click();
   await expect(page.getByText("Reopened “Pay credit card bill”")).toBeVisible();
 });
+
+test("deleting a capture keeps the tasks already approved from it", async ({ page }) => {
+  await page.goto("/inbox");
+  await capture(page, "Return library books tomorrow");
+  await page
+    .getByRole("article", { name: /Return library books/ })
+    .getByRole("button", { name: "Approve" })
+    .click();
+  await expect(page.getByText(/Added “Return library books/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Delete capture" }).first().click();
+  await expect(page.getByText("Capture deleted")).toBeVisible();
+  await page.goto("/tasks");
+  await expect(page.getByText("Return library books")).toBeVisible();
+});
+
+test("re-submitting after an AI failure retries instead of reporting no tasks", async ({ page }) => {
+  await capture(page, "simulate ai outage: renew insurance tomorrow");
+  await expect(page.getByText(/temporarily unavailable/)).toBeVisible();
+  await capture(page, "simulate ai outage: renew insurance tomorrow");
+  await expect(page.getByText(/temporarily unavailable/)).toBeVisible();
+  await expect(page.getByText("No actionable tasks found.")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
+});
+
+test("large photos are compressed in the browser before upload", async ({ page }) => {
+  await page.goto("/inbox");
+  await page.getByRole("tab", { name: "Image" }).click();
+  // Build a ~10 MB noisy PNG in the page (too big for the 4 MB upload limit) and select it.
+  const rawSize = await page.evaluate(async () => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 1800;
+    const ctx = c.getContext("2d")!;
+    const img = ctx.createImageData(c.width, c.height);
+    for (let i = 0; i < img.data.length; i++) img.data[i] = i % 4 === 3 ? 255 : (Math.random() * 255) | 0;
+    ctx.putImageData(img, 0, 0);
+    const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b!), "image/png"));
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const dt = new DataTransfer();
+    dt.items.add(new File([blob], "photo.png", { type: "image/png" }));
+    input.files = dt.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    return blob.size;
+  });
+  expect(rawSize).toBeGreaterThan(4 * 1024 * 1024);
+  await expect(page.getByAltText("Selected image preview")).toBeVisible({ timeout: 20_000 });
+  const shown = await page.getByText(/MB$/).first().textContent();
+  expect(parseFloat(shown!)).toBeLessThan(4);
+  await page.getByRole("textbox", { name: /Optional note/ }).fill("Pay water bill tomorrow");
+  await page.getByRole("button", { name: "Capture", exact: true }).click();
+  await expect(page.getByText(/Found 1 task/)).toBeVisible();
+});

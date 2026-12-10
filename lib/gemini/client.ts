@@ -65,7 +65,8 @@ export async function generateJson(opts: {
         systemInstruction: opts.system,
         responseMimeType: "application/json",
         responseJsonSchema: opts.schema,
-        httpOptions: { timeout: opts.timeoutMs ?? 45_000 },
+        // Two attempts (+1.2 s pause) must finish inside the 60 s Vercel function limit.
+        httpOptions: { timeout: opts.timeoutMs ?? 24_000 },
       },
     });
 

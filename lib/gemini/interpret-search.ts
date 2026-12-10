@@ -54,7 +54,7 @@ ${ctx.calendar.map((c) => `${c.date} ${c.weekday}`).join("\n")}
 
 QUERY: <<<${query}>>>`;
 
-  const { raw } = await generateJson({ system: SYSTEM, user, schema: JSON_SCHEMA, timeoutMs: 20_000 });
+  const { raw } = await generateJson({ system: SYSTEM, user, schema: JSON_SCHEMA, timeoutMs: 15_000 });
   let parsed;
   try {
     parsed = resultSchema.safeParse(JSON.parse(raw));

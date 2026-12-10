@@ -30,7 +30,8 @@ export const LIMITS = {
   captureTextMax: 10_000,
   titleMax: 200,
   descriptionMax: 2_000,
-  imageMaxBytes: 8 * 1024 * 1024,
+  /** Vercel Functions accept request bodies up to 4.5 MB; the browser compresses larger photos first. */
+  imageMaxBytes: 4 * 1024 * 1024,
   tasksPerExtractionMax: 20,
   /** Same content submitted again within this window is treated as a duplicate. */
   duplicateCaptureWindowMs: 10 * 60 * 1000,

@@ -19,7 +19,7 @@ export async function writeWeeklySummary(stats: WeeklyStats): Promise<string> {
     system: SYSTEM,
     user: JSON.stringify(stats),
     schema: { type: "object", properties: { summary: { type: "string" } }, required: ["summary"] },
-    timeoutMs: 20_000,
+    timeoutMs: 15_000,
   });
   try {
     const parsed = schema.safeParse(JSON.parse(raw));

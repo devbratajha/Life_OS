@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { api, errorMessage } from "@/lib/api-client";
+import { LIMITS } from "@/lib/constants";
 import { timeAgo } from "@/lib/utils/time";
 import type { CaptureWithCount } from "@/lib/services/captures";
 
@@ -59,7 +60,9 @@ export function CaptureHistory({ captures, now }: { captures: CaptureWithCount[]
     <ul className="divide-line border-line bg-surface divide-y rounded-xl border">
       {captures.map((c) => {
         const Icon = ICON[c.source_type];
-        const canRetry = c.extraction_status === "failed" || c.extraction_status === "pending";
+        const stale =
+          c.extraction_status === "processing" && nowDate.getTime() - new Date(c.updated_at).getTime() > LIMITS.staleProcessingMs;
+        const canRetry = c.extraction_status === "failed" || c.extraction_status === "pending" || stale;
         return (
           <li key={c.id} className="flex items-start gap-3 px-4 py-3">
             <Icon className="text-faint mt-0.5 size-4 shrink-0" aria-label={c.source_type} />

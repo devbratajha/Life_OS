@@ -41,7 +41,7 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
       window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
     }
     throw new ApiClientError(
-      payload?.error?.message ?? "Something went wrong. Please try again.",
+      payload?.error?.message ?? platformMessage(res.status),
       payload?.error?.code ?? "server_error",
       res.status,
       payload?.error?.details,
@@ -52,4 +52,14 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
 
 export function errorMessage(err: unknown) {
   return err instanceof Error ? err.message : "Something went wrong.";
+}
+
+/** Messages for errors that come from the hosting platform (non-JSON responses). */
+function platformMessage(status: number) {
+  if (status === 413) return "That file is too large to upload. Try a smaller image.";
+  if (status === 504 || status === 524) {
+    return "That took too long. If you captured something it's saved in your Inbox, where you can retry it.";
+  }
+  if (status === 429) return "Too many requests. Wait a moment and try again.";
+  return "Something went wrong. Please try again.";
 }

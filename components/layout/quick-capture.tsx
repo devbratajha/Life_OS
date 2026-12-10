@@ -6,6 +6,8 @@ import { CaptureComposer } from "@/components/inbox/capture-composer";
 import { TaskContextProvider } from "@/components/tasks/task-context";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
+import { Spinner } from "@/components/ui/spinner";
+import { api } from "@/lib/api-client";
 import { cn } from "@/lib/utils/cn";
 
 const Ctx = createContext<{ open: () => void } | null>(null);
@@ -15,12 +17,17 @@ export function QuickCaptureProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   // Set when the dialog opens (never during render, which would break prerendering).
   const [openedAt, setOpenedAt] = useState<string | null>(null);
+  // The user's profile timezone (dates are interpreted in it on the server too).
+  const [timezone, setTimezone] = useState<string | null>(null);
 
   const value = useMemo(
     () => ({
       open: () => {
         setOpenedAt(new Date().toISOString());
         setOpen(true);
+        api<{ timezone: string }>("/api/profile")
+          .then((p) => setTimezone(p.timezone))
+          .catch(() => setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone));
       },
     }),
     [],
@@ -56,8 +63,9 @@ export function QuickCaptureProvider({ children }: { children: ReactNode }) {
         description="Type, paste, upload or speak. AI finds the tasks; you approve them."
         className="max-w-xl"
       >
-        {openedAt && (
-          <TaskContextProvider timezone={Intl.DateTimeFormat().resolvedOptions().timeZone} now={openedAt}>
+        {openedAt && !timezone && <Spinner className="text-faint mx-auto my-8" />}
+        {openedAt && timezone && (
+          <TaskContextProvider timezone={timezone} now={openedAt}>
             <CaptureComposer inlineResults autoFocus />
           </TaskContextProvider>
         )}

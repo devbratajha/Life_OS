@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ok, parseJson, withAuth } from "@/lib/api";
 import { interpretSearch } from "@/lib/gemini/interpret-search";
 import { getProfile } from "@/lib/services/profile";
-import { consumeAiQuota } from "@/lib/services/rate-limit";
+import { consumeQuota } from "@/lib/services/rate-limit";
 
 const schema = z.object({ query: z.string().trim().min(2, "Type what you're looking for").max(300) });
 
@@ -13,7 +13,7 @@ const schema = z.object({ query: z.string().trim().min(2, "Type what you're look
  */
 export const POST = withAuth(async (ctx, request: Request) => {
   const { query } = await parseJson(request, schema);
-  await consumeAiQuota(ctx.supabase, ctx.userId, "search");
+  await consumeQuota(ctx.supabase, "search");
   const profile = await getProfile(ctx);
   return ok(await interpretSearch(query, profile.timezone));
 });
