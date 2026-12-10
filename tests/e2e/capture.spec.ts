@@ -87,8 +87,10 @@ test("image capture uploads privately and runs extraction", async ({ page }) => 
   const img = page.getByAltText("Captured image").first();
   await expect(img).toBeVisible();
   // The image is served through a short-lived signed URL, never publicly.
-  const naturalWidth = await img.evaluate((el: HTMLImageElement) => el.naturalWidth);
-  expect(naturalWidth).toBeGreaterThan(0);
+  // It loads via a redirect, so wait for it to finish loading rather than checking once.
+  await expect
+    .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth), { timeout: 10_000 })
+    .toBeGreaterThan(0);
 });
 
 test("unsupported files are rejected in the browser", async ({ page }) => {
