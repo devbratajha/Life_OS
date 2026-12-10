@@ -2,7 +2,7 @@
 
 **An AI-powered personal assistant for everything you need to remember.** Drop in anything that needs doing (a typed note, a screenshot of an assignment notice, a photo of a bill, or a voice memo) and LifeOS extracts structured tasks with deadlines, categories, priorities and amounts. **Nothing reaches your task list until you approve it.**
 
-![CI](https://github.com/woohootimepass/lifeos/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/vedcoder/lifeos/actions/workflows/ci.yml/badge.svg)
 
 ## Contents
 
@@ -143,7 +143,7 @@ These rules are covered by tests: [`tests/integration/database.test.ts`](tests/i
 **Prerequisites:** Node.js 20+ (24 recommended), npm, Git, and [Docker Desktop](https://www.docker.com/products/docker-desktop/) running (used only for the local Supabase stack).
 
 ```bash
-git clone https://github.com/woohootimepass/lifeos.git
+git clone https://github.com/vedcoder/lifeos.git
 cd lifeos
 npm install
 npm run db:start            # starts Postgres/Auth/Storage in Docker and applies migrations (first run downloads images)
