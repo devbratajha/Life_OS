@@ -35,7 +35,13 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-      - run: npx playwright install --with-deps chromium
+      - name: Install Chromium for Playwright (retries transient apt mirror failures)
+        run: |
+          for i in 1 2 3; do
+            npx playwright install --with-deps chromium && exit 0
+            echo "Install attempt $i failed; retrying in 15s"; sleep 15
+          done
+          exit 1
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
