@@ -69,7 +69,7 @@ export function CaptureComposer({
     [preview],
   );
 
-  const working = status.kind === "working";
+  const working = status.kind === "working" || speech.transcribing;
 
   async function pickImage(file: File | undefined | null) {
     if (!file) return;
@@ -242,26 +242,37 @@ export function CaptureComposer({
                 <>
                   <button
                     type="button"
+                    disabled={speech.transcribing}
                     onClick={speech.listening ? speech.stop : speech.start}
                     className={cn(
-                      "flex size-14 items-center justify-center rounded-full transition-colors",
+                      "flex size-14 items-center justify-center rounded-full transition-colors disabled:opacity-60",
                       speech.listening ? "bg-danger text-white" : "bg-accent text-accent-fg hover:bg-accent-hover",
                     )}
                     aria-label={speech.listening ? "Stop recording" : "Start recording"}
                   >
-                    {speech.listening ? <Square className="size-5" fill="currentColor" /> : <Mic className="size-6" />}
+                    {speech.transcribing ? (
+                      <Spinner className="size-6" />
+                    ) : speech.listening ? (
+                      <Square className="size-5" fill="currentColor" />
+                    ) : (
+                      <Mic className="size-6" />
+                    )}
                   </button>
                   <p className="text-muted text-[13px]" aria-live="polite">
-                    {speech.listening
-                      ? speech.interim || "Listening… speak naturally"
-                      : text
-                        ? "Check the transcript below, then capture it."
-                        : "Tap the mic and say something like “Remind me to submit my report next Monday”."}
+                    {speech.transcribing
+                      ? "Transcribing your voice memo…"
+                      : speech.listening
+                        ? speech.mode === "recorder"
+                          ? "Recording… tap stop when you're done"
+                          : speech.interim || "Listening… speak naturally"
+                        : text
+                          ? "Check the transcript below, then capture it."
+                          : "Tap the mic and say something like “Remind me to submit my report next Monday”."}
                   </p>
                 </>
               ) : (
                 <p className="bg-subtle text-muted rounded-lg px-3 py-2 text-[13px]">
-                  Voice input isn&apos;t supported in this browser (try Chrome, Edge or Safari). You can type below instead.
+                  Voice input isn&apos;t supported in this browser. You can type below instead.
                 </p>
               )}
               {speech.error && <p className="text-danger text-[13px]">{speech.error}</p>}

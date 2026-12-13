@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { ImageMimeType } from "@/lib/constants";
+import type { AudioMimeType, ImageMimeType } from "@/lib/constants";
 
 /**
  * Detects the real image type from its first bytes. The browser-supplied
@@ -17,6 +17,22 @@ export function sniffImageType(bytes: Uint8Array): ImageMimeType | null {
     if (["heic", "heix", "heim", "heis", "hevc", "hevx"].includes(brand)) return "image/heic";
     if (["mif1", "msf1"].includes(brand)) return "image/heif";
   }
+  return null;
+}
+
+/**
+ * Detects the real audio container type from its first bytes so browser-supplied
+ * MIME types (and codec parameters) do not need to be trusted.
+ */
+export function sniffAudioType(bytes: Uint8Array): AudioMimeType | null {
+  const b = bytes;
+  if (b.length < 12) return null;
+  if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return "audio/webm";
+  const ascii = (from: number, to: number) => String.fromCharCode(...b.subarray(from, to));
+  if (ascii(0, 4) === "OggS") return "audio/ogg";
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WAVE") return "audio/wav";
+  if (ascii(4, 8) === "ftyp") return "audio/mp4";
+  if (ascii(0, 3) === "ID3" || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) return "audio/mpeg";
   return null;
 }
 

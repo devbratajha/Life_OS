@@ -45,6 +45,9 @@ export const LIMITS = {
 export const IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"] as const;
 export type ImageMimeType = (typeof IMAGE_MIME_TYPES)[number];
 
+export const AUDIO_MIME_TYPES = ["audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg", "audio/wav"] as const;
+export type AudioMimeType = (typeof AUDIO_MIME_TYPES)[number];
+
 export const PRIORITY_RANK: Record<Priority, number> = { High: 0, Medium: 1, Low: 2 };
 
 export const STORAGE_BUCKET = "captures";

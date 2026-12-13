@@ -48,6 +48,7 @@ export async function generateJson(opts: {
   user: string;
   schema: unknown;
   image?: { mimeType: string; data: Buffer } | null;
+  media?: { mimeType: string; data: Buffer } | null;
   timeoutMs?: number;
   notConfiguredMessage?: string;
 }): Promise<{ raw: string; model: string }> {
@@ -55,7 +56,8 @@ export async function generateJson(opts: {
   if (!apiKey) throw new ApiError("ai_not_configured", opts.notConfiguredMessage ?? "AI features aren't configured yet.");
 
   const parts: { text?: string; inlineData?: { mimeType: string; data: string } }[] = [{ text: opts.user }];
-  if (opts.image) parts.push({ inlineData: { mimeType: opts.image.mimeType, data: opts.image.data.toString("base64") } });
+  const attachment = opts.media ?? opts.image;
+  if (attachment) parts.push({ inlineData: { mimeType: attachment.mimeType, data: attachment.data.toString("base64") } });
 
   const call = () =>
     getClient(apiKey).models.generateContent({

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sniffImageType, textFingerprint } from "@/lib/utils/files";
+import { sniffAudioType, sniffImageType, textFingerprint } from "@/lib/utils/files";
 import { createTaskSchema, taskQuerySchema, textCaptureSchema, updateTaskSchema } from "@/lib/validation/schemas";
 
 describe("request validation", () => {
@@ -43,6 +43,19 @@ describe("uploads", () => {
     expect(sniffImageType(png)).toBe("image/png");
     expect(sniffImageType(jpg)).toBe("image/jpeg");
     expect(sniffImageType(pdf)).toBeNull();
+  });
+
+  it("detects real audio types from magic bytes", () => {
+    const webm = Uint8Array.from([0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x86, 0x81, 0, 0, 0, 0]);
+    const ogg = new TextEncoder().encode("OggS\0\x02\0\0\0\0\0\0");
+    const wav = new TextEncoder().encode("RIFF\x24\0\0\0WAVE");
+    const mp4 = new TextEncoder().encode("\0\0\0\x1cftypM4A ");
+    const txt = new TextEncoder().encode("not audio at all");
+    expect(sniffAudioType(webm)).toBe("audio/webm");
+    expect(sniffAudioType(ogg)).toBe("audio/ogg");
+    expect(sniffAudioType(wav)).toBe("audio/wav");
+    expect(sniffAudioType(mp4)).toBe("audio/mp4");
+    expect(sniffAudioType(txt)).toBeNull();
   });
 
   it("fingerprints text insensitive to case and spacing", () => {
