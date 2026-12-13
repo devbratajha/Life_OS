@@ -16,13 +16,15 @@ const SOURCE_ICON = { text: FileText, voice: Mic, image: ImageIcon, manual: null
 export function TaskRow({ task, onOpen, compact = false }: { task: Task; onOpen: (t: Task) => void; compact?: boolean }) {
   const { now, timezone, today } = useTaskContext();
   const { setCompleted, busy } = useTaskActions();
-  const [optimistic, setOptimistic] = useState<boolean | null>(null);
-  const completed = optimistic ?? task.status === "completed";
+  // Scope optimistic state to the status it started from so Undo / server refreshes always win.
+  const [optimistic, setOptimistic] = useState<{ from: Task["status"]; completed: boolean } | null>(null);
+  const completed = optimistic && optimistic.from === task.status ? optimistic.completed : task.status === "completed";
   const SourceIcon = SOURCE_ICON[task.source_type];
 
   async function toggle() {
-    setOptimistic(!completed);
-    const result = await setCompleted(task, !completed);
+    const next = !completed;
+    setOptimistic({ from: task.status, completed: next });
+    const result = await setCompleted(task, next);
     if (!result) setOptimistic(null); // revert on failure
   }
 
