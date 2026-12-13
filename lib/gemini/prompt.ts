@@ -5,7 +5,7 @@ import type { buildDateContext } from "@/lib/dates";
  * Extraction prompt. Bump PROMPT_VERSION whenever the prompt or schema
  * changes: it is stored on every capture so results can be traced back.
  */
-export const PROMPT_VERSION = "extract-v1";
+export const PROMPT_VERSION = "extract-v2";
 
 export const EXTRACTION_SYSTEM_PROMPT = `You are the task-extraction engine of LifeOS, a personal productivity assistant.
 You receive something a user captured (typed text, a voice transcript, and/or an image such as a screenshot, notice or bill) and return the actionable tasks it contains as JSON.
@@ -67,7 +67,12 @@ ${input.text?.trim() || "(no text, see the attached image)"}
 >>>`;
 }
 
-/** JSON Schema sent to Gemini as responseJsonSchema (mirrors extractionResultSchema). */
+/**
+ * JSON Schema sent to Gemini as responseJsonSchema (mirrors extractionResultSchema).
+ * Array length (maxItems) and numeric bounds (minimum/maximum) are omitted here
+ * because Gemini's structured-output compiler rejects them with 400 "too many states";
+ * Zod enforces both server-side in extractionResultSchema.
+ */
 export const EXTRACTION_JSON_SCHEMA = {
   type: "object",
   properties: {
@@ -75,7 +80,6 @@ export const EXTRACTION_JSON_SCHEMA = {
     summary: { type: "string" },
     tasks: {
       type: "array",
-      maxItems: LIMITS.tasksPerExtractionMax,
       items: {
         type: "object",
         properties: {
@@ -90,7 +94,7 @@ export const EXTRACTION_JSON_SCHEMA = {
           priority: { type: "string", enum: [...PRIORITIES] },
           amount: { type: ["number", "null"] },
           currency: { type: ["string", "null"] },
-          confidence: { type: "number", minimum: 0, maximum: 1 },
+          confidence: { type: "number" },
         },
         required: [
           "title",
